@@ -67,7 +67,9 @@ def cut(data, fmt, private=None, version=None):
 def dumps(data):
     """One node or edge per line, so that a change to the data shows up as changed lines."""
     line = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
-    head = ''.join('%s:%s,' % (line(k), line(data[k])) for k in ('format', 'version') if k in data)
+    first = [k for k in ('format', 'version') if k in data]
+    rest = [k for k in data if k not in ('format', 'version', 'nodes', 'edges')]
+    head = ''.join('%s:%s,' % (line(k), line(data[k])) for k in first + rest)
     return '{%s"nodes":[\n%s\n],"edges":[\n%s\n]}\n' % (
         head, ',\n'.join(line(n) for n in data['nodes']), ',\n'.join(line(e) for e in data['edges']))
 

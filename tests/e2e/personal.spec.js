@@ -1,4 +1,6 @@
 const { test, expect, node } = require('./site');
+const fs = require('fs');
+const path = require('path');
 
 const KEY = 'reading-network-overlay-v1';
 const stored = page => page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), KEY);
@@ -120,6 +122,21 @@ test.describe('personal page with entries stored before the codes', () => {
     expect((await stored(page)).state).toEqual([
       ['b-1984', { status: 'done', rating: 4, finished: '2026-01-02', brain: 'high', time: 'block', notes: 'take', dlang: 'mid', emotion: 'low' }],
     ]);
+  });
+
+  test('the old words the page knows are the ones the conversion tool knows', async ({ page, site }) => {
+    const was = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'format-1-values.json'), 'utf8')).personal;
+    const books = ['b-1984', 'b-letranger', 'b-verwandlung', 'b-ficciones'];
+    const pick = (table, i) => Object.entries(table)[i % Object.keys(table).length];
+    const fields = [['status', was.status], ['brain', was.level], ['time', was.time], ['notes', was.notes]];
+    const entry = (i, side) => Object.fromEntries(fields.map(([k, table]) => [k, pick(table, i)[side]]));
+    const old = { state: books.map((id, i) => [id, entry(i, 0)]) };
+    await page.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(v)); }, [KEY, old]);
+    await site.open('b-1984');
+    await page.locator('#my-fin').fill('2026-01-02');
+    await page.locator('#my-fin').blur();
+    const now = new Map((await stored(page)).state);
+    books.forEach((id, i) => expect(now.get(id), id).toMatchObject(entry(i, 1)));
   });
 
   test('the buttons carry words in the language of the page', async ({ page, site }) => {

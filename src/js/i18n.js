@@ -348,3 +348,24 @@ const LANG = {
   fa: ["波斯文", "Persian"],
   he: ["希伯來文", "Hebrew"],
 };
+/* format 1 put a remark after the country, in Chinese only; these are the remarks it used, with their English */
+const NOTE_EN = {
+  生於德國: "born in Germany",
+  生於烏克蘭: "born in Ukraine",
+  生於古巴: "born in Cuba",
+  生於法屬阿爾及利亞: "born in French Algeria",
+  生於西安: "born in Xi'an",
+  後定居瑞士: "later settled in Switzerland",
+  生於阿富汗喀布爾: "born in Kabul, Afghanistan",
+  生於日本長崎: "born in Nagasaki, Japan",
+  生於中國四川: "born in Sichuan, China",
+  布拉格: "Prague",
+  "青海，藏族": "Qinghai, Tibetan",
+  生於廣州: "born in Guangzhou",
+  "1975 年起定居法國": "settled in France from 1975",
+  生於倫敦: "born in London",
+  生於英屬印度: "born in British India",
+  生於匈牙利布達佩斯: "born in Budapest, Hungary",
+  生於重慶: "born in Chongqing",
+  生於加拿大: "born in Canada",
+};

@@ -27,6 +27,7 @@ const NAMES = [
   "CTRY",
   "HOW",
   "ASP",
+  "NOTE_EN",
   "lg",
   "place",
   "upgrade1",

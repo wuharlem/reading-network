@@ -296,6 +296,37 @@ class UpgradeDataTest(unittest.TestCase):
         self.assertNotEqual(again.returncode, 0)
         self.assertIn('format 2', again.stderr)
 
+    def test_other_top_level_keys_are_kept(self):
+        p, out = self.upgrade(dict(OLD, version=2, updated='2026-12-01'))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        new = load(out)
+        self.assertEqual((new['format'], new['version'], new['updated']), (2, 2, '2026-12-01'))
+
+    def test_empty_values_are_copied_as_they_are(self):
+        data = json.loads(json.dumps(OLD))
+        data['nodes'][0].update(country=None)
+        data['nodes'][3].update(lang='', readLang=None, diff={'lang': ''}, loadEst=None)
+        data['edges'][1].update(how=[], aspect=None)
+        p, out = self.upgrade(data)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        new = load(out)
+        self.assertIsNone(new['nodes'][0]['country'])
+        self.assertEqual([new['nodes'][3][k] for k in ('lang', 'readLang', 'diff', 'loadEst')], ['', None, {'lang': ''}, None])
+        self.assertEqual((new['edges'][1]['how'], new['edges'][1]['aspect']), ([], None))
+
+    def test_a_single_word_for_how_and_a_status_on_a_node_are_converted_too(self):
+        data = json.loads(json.dumps(OLD))
+        data['edges'][1].update(how='自述')
+        data['nodes'][3].update(status='讀完')
+        p, out = self.upgrade(data)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(load(out)['edges'][1]['how'], 'own-account')
+        self.assertEqual(load(out)['nodes'][3]['status'], 'done')
+        data['edges'][1].update(how='聽說')
+        p, out = self.upgrade(data)
+        self.assertIn('how: 聽說', p.stderr)
+        self.assertEqual(load(out), {}, 'nothing is written')
+
     def test_every_node_and_line_is_kept_in_order(self):
         p, out = self.upgrade(OLD)
         new = load(out)

@@ -34,17 +34,25 @@ function upgrade1(j) {
     if (lang[n.lang]) n.lang = lang[n.lang];
     if (level[n.level]) n.level = level[n.level];
     if (typeof n.country === "string") {
-      const m = /^(.*?)（(.*)）$/.exec(n.country),
-        base = m ? m[1] : n.country;
+      const at = n.country.indexOf("（"),
+        base = at < 0 ? n.country : n.country.slice(0, at),
+        note = at < 0 ? "" : n.country.slice(at + 1).replace(/）$/, "");
       if (ctry[base]) {
         n.country = ctry[base];
-        if (m) n.countryNote = m[2];
+        if (note) n.countryNote = note;
+      } else if (NOTE_EN[n.country]) {
+        /* a remark with no country in front of it */
+        n.countryNote = n.country;
+        delete n.country;
       }
+      if (NOTE_EN[n.countryNote]) n.countryNoteEn = NOTE_EN[n.countryNote];
     }
   }
   for (const e of j.edges) {
-    if (Array.isArray(e.how)) e.how = e.how.map((h) => how[h] || h);
-    if (Array.isArray(e.aspect)) e.aspect = e.aspect.map((a) => asp[a] || a);
+    /* a list as a rule, but a single word is read too */
+    const each = (v, table) => (Array.isArray(v) ? v.map((x) => table[x] || x) : table[v] || v);
+    if (e.how) e.how = each(e.how, how);
+    if (e.aspect) e.aspect = each(e.aspect, asp);
   }
 }
 /* put a data file into the three maps; a line whose end is not in the file is dropped */
@@ -111,7 +119,7 @@ function place(a) {
     where = c ? word(CTRY, c) || (/^[A-Z]{2}$/.test(c) ? named("region", c) : "") || c : "",
     note = L === "en" ? a.countryNoteEn : a.countryNote;
   if (!note) return where;
-  if (!where) return note;
+  if (!where) return note.charAt(0).toUpperCase() + note.slice(1);
   return L === "en" ? where + " (" + note + ")" : where + "（" + note + "）";
 }
 /* a question in the reader's language where the data has one (questionEn), with the lang attribute that matches */

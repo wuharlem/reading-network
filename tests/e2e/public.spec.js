@@ -323,6 +323,14 @@ test.describe('public page with codes', () => {
   });
 
   test('a note about the country has its own English, and a code the page has no word for is named by the browser', async ({ page, site }) => {
+    const data = JSON.parse(fs.readFileSync(path.join(root, 'data', 'sample', 'data.json'), 'utf8'));
+    Object.assign(data.nodes.find(n => n.id === 'a-kafka'), { country: 'PT' });
+    await page.route('http://rn.test/data.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
+    await site.open('a-kafka');
+    await expect(page.locator('.head')).toContainText('葡萄牙');
+    await page.locator('#lang-btn').click();
+    await expect(page.locator('.head')).toContainText('Portugal');
+    await page.locator('#lang-btn').click();
     await site.open('a-camus');
     await expect(page.locator('.head')).toContainText('法國（生於法屬阿爾及利亞）');
     await page.locator('#lang-btn').click();

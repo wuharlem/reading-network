@@ -21,6 +21,15 @@ test("the page turns every old word into the code the conversion tool gives it",
     nodes.push({ id: "a", country: word }, { id: "a", country: word + "（生於別處）" });
     want.push({ id: "a", country: code }, { id: "a", country: code, countryNote: "生於別處" });
   }
+  for (const [note, en] of Object.entries(was.countryNote)) {
+    nodes.push(
+      { id: "a", country: note },
+      { id: "a", country: "美國（" + note + "）" },
+      { id: "a", country: "美國（" + note },
+    );
+    const both = { countryNote: note, countryNoteEn: en };
+    want.push({ id: "a", ...both }, { id: "a", country: "US", ...both }, { id: "a", country: "US", ...both });
+  }
   for (const [word, code] of Object.entries(was.level)) {
     nodes.push({ id: "f", level: word });
     want.push({ id: "f", level: code });
@@ -30,13 +39,19 @@ test("the page turns every old word into the code the conversion tool gives it",
   assert.deepEqual(plain(j.nodes), want);
   assert.deepEqual(plain(j.edges[0].how), Object.values(was.how));
   assert.deepEqual(plain(j.edges[0].aspect), Object.values(was.aspect));
+  assert.deepEqual(plain(p.NOTE_EN), was.countryNote);
 });
 
-test("the old sample, read by the page, is the converted sample (apart from the English notes only the tool can add)", () => {
+test("a how or aspect written as one word instead of a list is turned into its code too", () => {
+  const j = { nodes: [], edges: [{ how: "自述", aspect: "文體" }, { how: "聽說" }] };
+  network({}, []).upgrade1(j);
+  assert.deepEqual(plain(j.edges), [{ how: "own-account", aspect: "style" }, { how: "聽說" }]);
+});
+
+test("the old sample, read by the page, is the converted sample", () => {
   const old = read("tests/fixtures/sample-format-1.json"),
     now = read("data/sample/data.json");
   network({}, []).upgrade1(old);
-  for (const n of now.nodes) delete n.countryNoteEn;
   assert.deepEqual(plain(old.nodes), now.nodes);
   assert.deepEqual(plain(old.edges), now.edges);
 });
@@ -79,7 +94,7 @@ test("country and language are named in the language of the page; a code without
   assert.equal(at(zh, "us"), "美國（生於德國）");
   assert.equal(at(en, "us"), "United States (born in Germany)");
   assert.equal(at(zh, "note"), "生於加拿大");
-  assert.equal(at(en, "note"), "born in Canada");
+  assert.equal(at(en, "note"), "Born in Canada");
   assert.equal(at(en, "half"), "France");
   assert.equal(at(zh, "rome"), "古羅馬");
   assert.equal(at(en, "rome"), "Ancient Rome");

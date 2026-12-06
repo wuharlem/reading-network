@@ -1,5 +1,5 @@
 {
-  "about": "What a format 1 data.json wrote in Chinese where format 2 writes a code. tools/upgrade_data.py uses it to convert a file; the page carries the same pairs (src/js/i18n.js and personal.js) so that it can still read format 1, and tests/logic checks the two agree. countryNote gives the English for the notes that followed a country in brackets.",
+  "about": "What a format 1 data.json wrote in Chinese where format 2 writes a code. tools/upgrade_data.py uses it to convert a file; the page carries the same pairs (src/js/i18n.js and personal.js) so that it can still read format 1, and the tests check the two agree (tests/logic for the public values, tests/e2e/personal.spec.js for the personal ones). countryNote gives the English for the notes that followed a country in brackets.",
   "lang": {
     "英文": "en",
     "法文": "fr",
