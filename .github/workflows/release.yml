@@ -59,6 +59,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # without this a failed lookup in the pipe below would go unnoticed and a shorter list would be used
+          set -o pipefail
           # drafts and pre-releases cannot be the latest; a failed lookup fails the step instead of guessing
           highest=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select((.draft or .prerelease) | not) | .tag_name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
           test -n "$highest"
