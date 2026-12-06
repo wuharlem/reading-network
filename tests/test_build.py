@@ -1,5 +1,19 @@
+import re
 import unittest
 from helpers import build
+
+# interface words whose key is put together in the code (t(MAPT[kind]+"Sub")), so the key never appears whole
+BUILT_KEYS = {'mapLanesSub', 'mapSunSub'}
+# words only the personal layer reads; the public page carries them unused until the builder is split up
+PERSONAL_ONLY = {'mine', 'pick', 'myRead', 'status', 'rating', 'fin', 'readLang', 'translator', 'series', 'load', 'diff', 'rec', 'est',
+                 'yours', 'recent', 'translated', 'form', 'avg', 'noneHere', 'before', 'editHint', 'localOnly', 'localNote', 'saveFail'}
+
+
+def words(html):
+    """The keys of the Chinese and English interface words in a built page, and the page without those two tables."""
+    a, b, c = html.index(' zh:{brand'), html.index(' en:{brand'), html.index('const HOW=')
+    keys = lambda block: re.findall(r'(?:(?<=[,{])|(?<=\n  )|(?<=\n ))([A-Za-z][A-Za-z0-9]*):(?=["\'(]|[a-z]\w*=>)', block)
+    return keys(html[a:b]), keys(html[b:c]), html[:a] + html[c:]
 
 
 class BuildTest(unittest.TestCase):
@@ -71,6 +85,22 @@ class BuildTest(unittest.TestCase):
             p, html = build('public', env=env)
             self.assertNotEqual(p.returncode, 0, env)
             self.assertIsNone(html)
+
+    def test_removed_maps_and_old_search_stay_out(self):
+        for mode in ('public', 'personal'):
+            _, html = build(mode)
+            for needle in ('groupOfBook', 'groupOfAuthor', 'nearBooks', 'mhull', 'map-all', 'drawSearch', 'graph.html'):
+                self.assertNotIn(needle, html, mode)
+
+    def test_interface_words_match_in_both_languages_and_are_all_used(self):
+        for mode in ('public', 'personal'):
+            _, html = build(mode)
+            zh, en, rest = words(html)
+            self.assertEqual(set(zh), set(en), mode)
+            self.assertEqual(len(zh), len(set(zh)), 'a word is defined twice in ' + mode)
+            known = BUILT_KEYS | (PERSONAL_ONLY if mode == 'public' else set())
+            unused = [k for k in zh if '"%s"' % k not in rest and k not in known]
+            self.assertEqual(unused, [], 'words nothing reads in the %s page' % mode)
 
     def test_unknown_mode_fails(self):
         p, html = build('everything')

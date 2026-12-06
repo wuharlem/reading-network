@@ -1,23 +1,11 @@
 
-/* ---------- two more samples to compare with the maps (DESIGN.md section 13) ---------- */
+/* ---------- the two maps: timeline of lineage and sunburst of themes (DESIGN.md sections 12, 13, 16, 17) ---------- */
 function langOfAuthor(a){ const c=new Map(); for(const b of booksOf(a.id)) if(b.lang) c.set(b.lang,(c.get(b.lang)||0)+1); let best="",n=0; for(const [k,v] of c) if(v>n){ best=k; n=v; } return best; }
 function yearOfAuthor(a){ let y=Infinity; for(const b of booksOf(a.id)) if(b.year&&b.year<y) y=b.year; if(y===Infinity){ const m=/(-?\d{3,4})/.exec(a.years||""); if(m) y=+m[1]+30; } return y===Infinity?null:y; }
 const ownAuthor=a=>booksOf(a.id).some(b=>stOf(b).status!=="待讀")?1:0;
-/* search inside a map (added 2026-12-06): type a writer or a book, pick one, and the map moves to it and lights it up.
-   opts.items(q) returns [{id, k (kind label), name, o (second line)}]; opts.pick(id) does the moving. */
-function mapFind(opts){
-  const q=$("map-q"), list=$("map-q-list"); if(!q) return; let hits=[], hi=0;
-  const draw=()=>{ const v=q.value.trim().toLowerCase(); if(!v){ list.hidden=true; q.setAttribute("aria-expanded","false"); hits=[]; return; }
-    hits=opts.items(v).slice(0,10); hi=Math.min(hi,Math.max(hits.length-1,0));
-    list.innerHTML=hits.length?hits.map((h,i)=>'<li role="option" id="mq-o'+i+'" data-id="'+esc(h.id)+'" aria-selected="'+(i===hi)+'"><span class="k">'+esc(h.k)+'</span><span>'+esc(h.name)+'</span>'+(h.o?'<span class="o">'+esc(h.o)+'</span>':"")+'</li>').join(""):'<li class="none" role="option" aria-disabled="true">'+esc(t("findNone")(q.value.trim()))+'</li>';
-    list.hidden=false; q.setAttribute("aria-expanded","true"); q.setAttribute("aria-activedescendant",hits.length?"mq-o"+hi:""); };
-  const go=id=>{ q.value=""; draw(); q.blur(); opts.pick(id); };
-  q.oninput=()=>{ hi=0; draw(); }; q.onfocus=draw;
-  q.onkeydown=ev=>{ if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ ev.preventDefault(); if(hits.length){ hi=(hi+(ev.key==="ArrowDown"?1:hits.length-1))%hits.length; draw(); } }
-    else if(ev.key==="Enter"){ ev.preventDefault(); if(hits[hi]) go(hits[hi].id); } else if(ev.key==="Escape"){ q.value=""; draw(); } };
-  list.onmousedown=ev=>ev.preventDefault(); list.onclick=ev=>{ const li=ev.target.closest("li[data-id]"); if(li) go(li.dataset.id); };
-  q.onblur=()=>setTimeout(()=>{ list.hidden=true; q.setAttribute("aria-expanded","false"); },120);
-}
+/* search inside a map: type a writer or a book, pick one, and the map moves to it and lights it up.
+   opts.items(q) returns [{id, k (kind label), name, o (second line)}]; opts.pick(id) does the moving. The box itself is combobox() in base.html. */
+function mapFind(opts){ const q=$("map-q"); if(q) combobox(q,$("map-q-list"),"mq-o",{items:opts.items,pick:opts.pick,none:v=>t("findNone")(v)}); }
 const fnorm=s=>String(s||"").toLowerCase();
 const fscore=(n,v)=>{ const a=fnorm(name(n)), b=fnorm(n.label), o=fnorm(n.original); return a===v||b===v||o===v?0:a.startsWith(v)||b.startsWith(v)||o.startsWith(v)?1:a.includes(v)||b.includes(v)||o.includes(v)?2:9; };
 /* bring a point of the map into view: scroll the page so it sits in the middle of the window */
@@ -75,7 +63,7 @@ function drawLanes(){
     pick:id=>{ const d=at.get(id); if(!d) return; show(id); const z=d3.zoomTransform(svg.node()), k=Math.max(z.k,2.5);
       svg.call(zoom.transform,d3.zoomIdentity.translate(W/2-d.x*k,H/2-d.y*k).scale(k)); cull();
       ns.classed("found",v=>v.id===id); mapReveal(ns.filter(v=>v.id===id).node()); } });
-  $("map-count").textContent=t("mapCount")(rows.length,0,ls.size()).replace(" · 0 個圈","").replace(" · 0 circles","");
+  $("map-count").textContent=t("mapCount")(rows.length,ls.size());
   show(mapSel&&at.has(mapSel)?mapSel:null);
 }
 /* sunburst: question (母題) > theme > book. A theme sits under the first question it belongs to; a book appears under each of its themes.

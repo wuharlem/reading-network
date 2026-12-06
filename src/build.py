@@ -73,33 +73,20 @@ a.chip .count{color:inherit;margin-left:6px}
 .map{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);overflow:hidden;touch-action:none}
 .map svg{display:block;cursor:grab}
 .mnode{cursor:pointer;transition:opacity .15s}
-.mnode.grp circle{fill:var(--bg);stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke;transition:fill .15s}
-.mnode.grp:hover circle{fill:var(--hover)}
-.mnode .gt{font-family:var(--display);font-weight:700;font-size:calc(14px*var(--ms,1));fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:calc(4px*var(--ms,1))}
-.mnode .gc{font-family:var(--mono);font-size:calc(11px*var(--ms,1));fill:var(--accent)}
 .mnode.item circle{fill:var(--line);stroke:var(--bg);stroke-width:1;vector-effect:non-scaling-stroke;transform:scale(var(--ds,1))}
 .mnode.item.own circle{fill:var(--ink)}
-.mnode.item.now circle{fill:var(--accent)}
-.map[data-kind="lineage"] .mnode.item circle{fill:var(--muted)}
-.map[data-kind="lineage"] .mnode.item.own circle{fill:var(--ink)}
 .mnode .it{display:none;font-family:var(--body);font-size:calc(12.5px*var(--ms,1));fill:var(--ink-soft);paint-order:stroke;stroke:var(--bg);stroke-width:calc(3px*var(--ms,1));transform:translate(calc(8px*var(--ms,1)),calc(4px*var(--ms,1)))}
 .mnode.own .it{fill:var(--ink);font-weight:500}
 .mnode.lab .it{display:block}
 .mnode.dim{opacity:.22}
 .mnode.on.item circle{stroke:var(--accent);stroke-width:2}
-.mnode.on.grp circle{stroke:var(--accent);stroke-width:2}
-.mhull circle{fill:color-mix(in oklch,var(--ink) 3%,transparent);stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
-.mhull text{font-family:var(--mono);font-size:calc(12px*var(--ms,1));letter-spacing:.08em;fill:var(--accent);text-anchor:middle;cursor:pointer;paint-order:stroke;stroke:var(--bg);stroke-width:calc(4px*var(--ms,1))}
 .mlink{stroke:var(--muted);stroke-opacity:.2;fill:none}
-.mlink.agg{stroke-opacity:.3}
-.mlink.dim{stroke-opacity:.08}
 .mlink.hot{stroke:var(--accent);stroke-opacity:.9;stroke-width:1.5;vector-effect:non-scaling-stroke}
 .mapinfo{display:flex;flex-direction:column;gap:var(--s1);min-height:72px;padding:var(--s2) 0;border-bottom:1px solid var(--line)}
 .mapinfo .who{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
 .mapinfo .who>a{font-family:var(--display);font-size:24px;font-weight:700;line-height:1.25}
 .mapinfo .by{color:var(--ink-soft);font-size:14px}
 button.chip.gbtn{min-height:0;padding:6px 14px;font-size:15px;border-color:var(--ink)}
-button.chip.gbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 button.chip .count{color:inherit;margin-left:6px}
 .lane-rule{stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}
 .lane-tick{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -161,9 +148,9 @@ prep('<main id="main" tabindex="-1">', '<p class="hint pending" id="store-note" 
 prep('<footer><p class="hint" id="foot">', '<footer id="footer"><p class="hint" id="foot">')
 
 # words
-ZH = '''mine:"我的書",findLanes:"在圖上找作者或書…",findSun:"在圖上找書、作者或主題…",findNone:q=>"這張圖上沒有「"+q+"」",graph:"全圖與分析",maps:"地圖",mapBooks:"主題地圖",mapLineage:"譜系圖",mapOld:"舊的完整網絡與分析",mapBooksSub:"只畫書。每個圈是一個問題，點開才攤出裡面的書；共用主題的書靠在一起。",mapLineageSub:"只畫作者和影響線。每個圈是一個年代，照時間排；圈之間的線越粗表示影響線越多，點開才攤出人。",noYear:"年代不明",sample:"樣張：",mapLanes:"譜系時間軸",mapSun:"主題旭日圖",mapLanesSub:"橫的是時間（作者在這裡最早一本書的出版年），直的是寫作語言，一條語言一道。弧線是影響。",mapSunSub:"由內到外是問題、主題、書。點一塊把它放到中心，點中心退回上一層。一本書有幾個主題就出現幾次。",otherLang:"其他語言",noLang:"語言不明",noTheme:"沒有主題",sunAll:"全部",lanesHint:"點一個點看他受誰影響、又影響了誰：黑線是影響他的人，紅線是他影響的人。可以縮放和拖曳。",sunHint:"內圈是問題，外圈是主題。外緣的黑邊是你讀過的比例。點一塊進去看裡面的書。",sunHint2:"黑色是你讀過的書，紅色是在讀。點一本書看它是誰；同一本書出現在幾個主題時，滑過會一起亮。",sunCount:(n,k)=>n+" 本書 · 你讀過 "+k+" 本",sunTally:(n,k)=>n+" 本書"+(k?"，你讀過 "+k+" 本":""),sunMore:n=>"其他 "+n+" 個主題",sunBack:"← 回上一層",sunLevels:"這一層有什麼",openAll:"全部展開",closeAll:"全部收合",mapHint:"點一個圈把它展開，點圈上方的名稱收回去。點一個點看它連到誰。可以拖曳和縮放。",mapGroups:"所有的圈",mapGroupsHint:"也可以從這裡展開或收合。",ungrouped:"還沒歸到問題的",mapFail:"畫圖用的函式庫沒有載入，請重新整理。",mapCount:(a,b,l)=>a+" 個 · "+b+" 個圈"+(l?" · "+l+" 條線":""),pick:"Claude 推薦",myRead:"我的閱讀",status:"狀態",rating:"評分",fin:"讀完日期",readLang:"我讀的語言",translator:"譯者",series:"系列",load:"我的負擔",diff:"書的難度",rec:"建議閱讀語言",est:"（估）",yours:"（你改的）",recent:"最近讀完",translated:"譯作",form:"形式",avg:"平均評分",all:"全部",noneHere:"這裡還沒有書。",before:"讀之前",editHint:"實線框是你自己選的，虛線框是 Claude 估的。點一下換成你的，再點一次同一格就取消。",localOnly:"閱讀狀態和評分只存在這個瀏覽器裡，換瀏覽器或清除網站資料就會不見。",localNote:"沒有連上雲端儲存：閱讀狀態和評分暫時讀不到，這裡改的只留在這個瀏覽器。",saveFail:"這次的修改沒有存進去，請再試一次。",graphTitle:"全圖與分析",
+ZH = '''mine:"我的書",findLanes:"在圖上找作者或書…",findSun:"在圖上找書、作者或主題…",findNone:q=>"這張圖上沒有「"+q+"」",maps:"地圖",noYear:"年代不明",mapLanes:"譜系時間軸",mapSun:"主題旭日圖",mapLanesSub:"橫的是時間（作者在這裡最早一本書的出版年），直的是寫作語言，一條語言一道。弧線是影響。",mapSunSub:"由內到外是問題、主題、書。點一塊把它放到中心，點中心退回上一層。一本書有幾個主題就出現幾次。",otherLang:"其他語言",noLang:"語言不明",noTheme:"沒有主題",sunAll:"全部",lanesHint:"點一個點看他受誰影響、又影響了誰：黑線是影響他的人，紅線是他影響的人。可以縮放和拖曳。",sunHint:"內圈是問題，外圈是主題。外緣的黑邊是你讀過的比例。點一塊進去看裡面的書。",sunHint2:"黑色是你讀過的書，紅色是在讀。點一本書看它是誰；同一本書出現在幾個主題時，滑過會一起亮。",sunCount:(n,k)=>n+" 本書 · 你讀過 "+k+" 本",sunTally:(n,k)=>n+" 本書"+(k?"，你讀過 "+k+" 本":""),sunMore:n=>"其他 "+n+" 個主題",sunBack:"← 回上一層",sunLevels:"這一層有什麼",ungrouped:"還沒歸到問題的",mapFail:"畫圖用的函式庫沒有載入，請重新整理。",mapCount:(a,l)=>a+" 位作者 · "+l+" 條線",pick:"Claude 推薦",myRead:"我的閱讀",status:"狀態",rating:"評分",fin:"讀完日期",readLang:"我讀的語言",translator:"譯者",series:"系列",load:"我的負擔",diff:"書的難度",rec:"建議閱讀語言",est:"（估）",yours:"（你改的）",recent:"最近讀完",translated:"譯作",form:"形式",avg:"平均評分",noneHere:"這裡還沒有書。",before:"讀之前",editHint:"實線框是你自己選的，虛線框是 Claude 估的。點一下換成你的，再點一次同一格就取消。",localOnly:"閱讀狀態和評分只存在這個瀏覽器裡，換瀏覽器或清除網站資料就會不見。",localNote:"沒有連上雲端儲存：閱讀狀態和評分暫時讀不到，這裡改的只留在這個瀏覽器。",saveFail:"這次的修改沒有存進去，請再試一次。",
   '''
-EN = '''mine:"My books",findLanes:"Find a writer or book on this map…",findSun:"Find a book, writer or theme…",findNone:q=>'Not on this map: "'+q+'"',graph:"Graph and analysis",maps:"Maps",mapBooks:"Map of themes",mapLineage:"Map of lineage",mapOld:"The old full graph and analysis",mapBooksSub:"Books only. Each circle is a question; open one to see its books. Books sharing themes sit close.",mapLineageSub:"Writers and lines of influence only. Each circle is a period, in order of time; a thicker line between circles means more lines. Open one to see the people.",noYear:"Period unknown",sample:"Sample: ",mapLanes:"Lineage on a timeline",mapSun:"Sunburst of themes",mapLanesSub:"Across is time (the writer's earliest book here), down is the language they wrote in, one lane each. Arcs are influence.",mapSunSub:"From the centre out: question, theme, book. Click a wedge to centre it, click the centre to step back. A book appears once for each of its themes.",otherLang:"Other languages",noLang:"Language unknown",noTheme:"No theme",sunAll:"All",lanesHint:"Click a dot to see who shaped them (black lines) and whom they shaped (red lines). Zoom and drag.",sunHint:"Inner ring: questions. Outer ring: themes. The black edge is the share you have read. Click a wedge to see its books.",sunHint2:"Black is what you have read, red what you are reading. Click a book to see what it is; a book under several themes lights up together on hover.",sunCount:(n,k)=>n+" books · "+k+" read",sunTally:(n,k)=>n+" books"+(k?", "+k+" read":""),sunMore:n=>n+" more themes",sunBack:"← Back",sunLevels:"At this level",openAll:"Open all",closeAll:"Close all",mapHint:"Click a circle to open it, click its title to close it. Click a dot to see what it touches. Drag and zoom.",mapGroups:"All circles",mapGroupsHint:"You can open and close them from here too.",ungrouped:"Not under a question yet",mapFail:"The drawing library did not load. Please reload.",mapCount:(a,b,l)=>a+" items · "+b+" circles"+(l?" · "+l+" lines":""),pick:"Claude's pick",myRead:"My reading",status:"Status",rating:"Rating",fin:"Finished on",readLang:"Read in",translator:"Translator",series:"Series",load:"What it costs me",diff:"Difficulty",rec:"Suggested language",est:" (est.)",yours:" (yours)",recent:"Recently finished",translated:"Translations",form:"Form",avg:"Average rating",all:"All",noneHere:"No books here yet.",before:"Before reading",editHint:"A solid box is your own choice, a dashed one is Claude's estimate. Click to make it yours; click the same box again to clear it.",localOnly:"Reading status and ratings are kept in this browser only; they are lost if you switch browsers or clear site data.",localNote:"Not connected to cloud storage: reading status and ratings cannot be read for now, and changes stay in this browser.",saveFail:"That change was not saved. Please try again.",graphTitle:"Graph and analysis",
+EN = '''mine:"My books",findLanes:"Find a writer or book on this map…",findSun:"Find a book, writer or theme…",findNone:q=>'Not on this map: "'+q+'"',maps:"Maps",noYear:"Period unknown",mapLanes:"Lineage on a timeline",mapSun:"Sunburst of themes",mapLanesSub:"Across is time (the writer's earliest book here), down is the language they wrote in, one lane each. Arcs are influence.",mapSunSub:"From the centre out: question, theme, book. Click a wedge to centre it, click the centre to step back. A book appears once for each of its themes.",otherLang:"Other languages",noLang:"Language unknown",noTheme:"No theme",sunAll:"All",lanesHint:"Click a dot to see who shaped them (black lines) and whom they shaped (red lines). Zoom and drag.",sunHint:"Inner ring: questions. Outer ring: themes. The black edge is the share you have read. Click a wedge to see its books.",sunHint2:"Black is what you have read, red what you are reading. Click a book to see what it is; a book under several themes lights up together on hover.",sunCount:(n,k)=>n+" books · "+k+" read",sunTally:(n,k)=>n+" books"+(k?", "+k+" read":""),sunMore:n=>n+" more themes",sunBack:"← Back",sunLevels:"At this level",ungrouped:"Not under a question yet",mapFail:"The drawing library did not load. Please reload.",mapCount:(a,l)=>a+" writers · "+l+" lines",pick:"Claude's pick",myRead:"My reading",status:"Status",rating:"Rating",fin:"Finished on",readLang:"Read in",translator:"Translator",series:"Series",load:"What it costs me",diff:"Difficulty",rec:"Suggested language",est:" (est.)",yours:" (yours)",recent:"Recently finished",translated:"Translations",form:"Form",avg:"Average rating",noneHere:"No books here yet.",before:"Before reading",editHint:"A solid box is your own choice, a dashed one is Claude's estimate. Click to make it yours; click the same box again to clear it.",localOnly:"Reading status and ratings are kept in this browser only; they are lost if you switch browsers or clear site data.",localNote:"Not connected to cloud storage: reading status and ratings cannot be read for now, and changes stay in this browser.",saveFail:"That change was not saved. Please try again.",
   '''
 rep(' zh:{brand:"閱讀網絡",', ' zh:{brand:"閱讀網絡",' + ZH)
 ZH2 = '''pathNav:"找路徑",pathH:"兩個點怎麼連起來",pathSub:"選兩位作者、兩本書、兩個主題或問題，看它們經由寫作、影響、主題怎麼接上。",pathFrom:"從",pathTo:"到",pathGo:"找出路徑",pathPick:"輸入作者、書、主題或問題",pathBad:"有一欄找不到對應的項目，請從下拉選單選。",pathNone:"這兩個之間沒有路。",pathSame:"起點和終點是同一個。",pathAlt:"另一條路",pathSteps:n=>n+" 步",pathFromHere:"從這裡找路徑 →",pathHint:"找的是最特別的那條路：很多書共用的主題或問題走起來比較貴，所以會優先走少見的連結。另一條路會避開已經走過的點。",relWrote:"寫了",relWrittenBy:"作者是",relShaped:"影響了",relShapedBy:"受這位影響",relCites:"引用",relCitedBy:"被這本引用",relMentions:"書中提到",relMentionedIn:"被這本提到",relTheme:"探討主題",relThemeOf:"這個主題也收了",relMotif:"歸於問題",relMotifOf:"底下的主題有",relSeries:"同系列",
@@ -181,8 +168,8 @@ PERSONAL = r'''
 const PRIVATE=true;
 /* ---------- personal layer ----------
    data.json holds the bibliography plus Claude's estimates (loadEst, diff, rec, pickWhy). What the reader sets himself
-   (status, rating, finished, brain/emotion/time/notes, dlang/dform/dpre) lives in the database, collection "state", one doc per node id:
-   the same documents graph.html reads and writes. ST is that collection. */
+   (status, rating, finished, brain/emotion/time/notes, dlang/dform/dpre) lives outside it, one entry per node id: in the database
+   collection "state" where the page runs inside Claude, otherwise in this browser's localStorage. ST is that collection. */
 let ST=new Map(), db=null, localMode=false;
 const LSO="reading-network-overlay-v1";
 const STATUS=["讀完","在讀","擱置","待讀"], ST_EN={"讀完":"Read","在讀":"Reading","擱置":"Paused","待讀":"To read"};
@@ -232,7 +219,7 @@ function myBook(b){ const s=stOf(b), rows=[], sep=L==="zh"?"、":", ";
   return '<section><h2>'+t("myRead")+'</h2>'+dl(rows)+'</section>'+(pre.length?'<section><h2>'+t("before")+'</h2>'+dl(pre)+'<p class="hint">'+t("editHint")+'</p></section>':""); }
 function note(msg){ const n=$("store-note"); n.hidden=!msg; n.textContent=msg||""; }
 function saveLocal(){ try{ let j=JSON.parse(localStorage.getItem(LSO)||"null")||{}; j.state=[...ST]; localStorage.setItem(LSO,JSON.stringify(j)); }catch(e){} }
-/* the same cleaning graph.html does before it writes a state doc */
+/* empty values are not stored, and an entry left with nothing is removed */
 async function save(id,patch){
   const o=Object.assign({},ST.get(id)||{},patch);
   for(const k of Object.keys(o)) if(o[k]===undefined||o[k]===null||o[k]===""||o[k]===false) delete o[k];
@@ -259,7 +246,6 @@ async function bootState(){
     first=true; render(); },()=>{ clearTimeout(timer); note(t("localNote")); });
 }
 '''
-import os
 _d = os.path.dirname(os.path.abspath(__file__))
 MAPJS = open(_d + '/maps.js', encoding='utf-8').read() + open(_d + '/maps2.js', encoding='utf-8').read() + open(_d + '/paths.js', encoding='utf-8').read()
 SHIM = r'''
@@ -318,8 +304,6 @@ rep('<style>', '<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.
 rep('''  render();
 }).catch(()=>{ $("boot").textContent=t("loadFail"); });''', '''  render(); bootState();
 }).catch(()=>{ $("boot").textContent=t("loadFail"); });''')
-
-open(out + '/index.html', 'w', encoding='utf-8').write(s)
 
 if not PRIV:
     rep('sunHint:"內圈是問題，外圈是主題。外緣的黑邊是你讀過的比例。點一塊進去看裡面的書。"', 'sunHint:"內圈是問題，外圈是主題。點一塊進去看裡面的書。"')

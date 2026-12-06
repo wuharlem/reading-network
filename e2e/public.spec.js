@@ -32,6 +32,19 @@ test.describe('public page', () => {
     await expect(page.locator('h1')).toHaveText(node('a-kafka').label);
   });
 
+  test('search can be driven from the keyboard', async ({ page, site }) => {
+    await site.open();
+    const q = page.locator('#q');
+    await q.fill('Kafka');
+    await expect(q).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#q-list li[aria-selected="true"]')).toContainText(node('a-kafka').label);
+    await q.press('Escape');
+    await expect(page.locator('#q-list')).toBeHidden();
+    await q.fill('Kafka');
+    await q.press('Enter');
+    await expect(page).toHaveURL(/#a-kafka$/);
+  });
+
   test('search says so when nothing matches', async ({ page, site }) => {
     await site.open();
     await page.locator('#q').fill('zzzzzz');
@@ -139,6 +152,19 @@ test.describe('public page', () => {
     await page.locator('#map-q-list li').first().click();
     await expect(page.locator('.mnode.found')).toHaveCount(1);
     await expect(page.locator('#map-info')).toContainText(node('a-kafka').label);
+  });
+
+  test('the map search says so when nothing matches', async ({ page, site }) => {
+    await site.open('map-lanes');
+    await page.locator('#map-q').fill('zzzzzz');
+    await expect(page.locator('#map-q-list .none')).toContainText('zzzzzz');
+  });
+
+  test('addresses of the two earlier maps lead to the maps that replaced them', async ({ page, site }) => {
+    await site.open('map-lineage');
+    await expect(page.locator('.map[data-kind="lanes"] svg .mnode.item').first()).toBeVisible();
+    await site.open('map-books');
+    await expect(page.locator('.map[data-kind="sun"] svg .sun.motif').first()).toBeVisible();
   });
 
   test('sunburst map draws and drills into a question', async ({ page, site }) => {
