@@ -1,7 +1,16 @@
 # 更新紀錄 Changelog
 
-程式的版號照 [Semantic Versioning](https://semver.org/lang/zh-TW/)：改了資料格式或建置指令而且舊的不能用，升第一碼（1.0.0 之前升第二碼）；加功能升第二碼；修 bug 升第三碼。
+程式的版號照 [Semantic Versioning](https://semver.org/lang/zh-TW/)：改了資料格式或建置指令而且舊的不能用，升第一碼；加功能升第二碼；修 bug 升第三碼。
 版號寫在 `package.json`。合併到 `main` 時，如果這個版號還沒發過，GitHub Actions 會自動打 tag、發 Release，內容就是下面那一節。資料有自己的版號，見 [reading-network-data](https://github.com/wuharlem/reading-network-data)。
+
+## v1.0.0 (2026-12-06)
+
+第一個穩定版。頁面功能跟 v0.1.1 一樣，沒有新增或拿掉東西；升到 1.0.0 的意思是下面這幾樣從現在起算是對外的約定，要改而且舊的不能用時會升第一碼：
+
+- 資料格式第 1 版（`data/format.json`，說明在 `docs/DATA.md`）。
+- 建置指令 `python3 -I src/build.py <輸出資料夾> personal|public [資料網址]` 和環境變數 `SITE_URL`、`SITE_REPO`、`DATA_REPO`、`BUILD_COMMIT`。
+- 頁面網址的寫法（`#作者或書的 id`、`#map-lanes`、`#map-sun`、`#path:甲>乙`）。
+- 個人模式存在瀏覽器或 Claude 資料庫裡的欄位。
 
 ## v0.1.1 (2026-12-06)
 
