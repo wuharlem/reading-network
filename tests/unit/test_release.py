@@ -38,6 +38,11 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(notes(text, '1.1.0'), '- new')
         self.assertEqual(notes(text, '1.0.0'), '- old')
         self.assertIsNone(notes(text, '1.0'))
+
+    def test_a_longer_version_is_not_taken_for_this_one(self):
+        text = '# Log\n\n## v1.2.0-beta\n\n- trial\n\n## v1.2.0+1\n\n- build\n'
+        self.assertIsNone(notes(text, '1.2.0'))
+        self.assertEqual(notes(text + '\n## v1.2.0\n\n- real\n', '1.2.0'), '- real')
         self.assertIsNone(notes(text, '2.0.0'))
 
     def test_a_version_without_notes_fails(self):

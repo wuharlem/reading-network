@@ -18,7 +18,7 @@ def current_version():
 
 def notes(changelog, version):
     """The text under the "## v<version>" heading, up to the next "## " heading; None when there is no such heading."""
-    m = re.search(r'^## v%s(?![\w.])[^\n]*\n(.*?)(?=^## |\Z)' % re.escape(version), changelog, re.M | re.S)
+    m = re.search(r'^## v%s(?!\S)[^\n]*\n(.*?)(?=^## |\Z)' % re.escape(version), changelog, re.M | re.S)
     return m.group(1).strip() if m else None
 
 
