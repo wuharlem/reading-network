@@ -25,7 +25,9 @@ def notes(changelog, version):
 
 
 def git(root, *args):
-    return subprocess.run(('git', '-C', root) + args, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    # git's own messages are read below, so ask for them in one language whatever the machine is set to
+    return subprocess.run(('git', '-C', root) + args, capture_output=True, text=True, encoding='utf-8', errors='replace',
+                          env=dict(os.environ, LC_ALL='C'))
 
 
 def at(root, commit, name):
@@ -53,7 +55,10 @@ def release_commit(root=ROOT):
     (first parents, so never a commit of a merged branch), the oldest one in the unbroken run that carries this version
     together with its notes. An earlier spell of the same version, before a revert, or a bump whose notes came later, does not count.
     None when HEAD itself cannot be released."""
-    if git(root, 'rev-parse', '--is-shallow-repository').stdout.strip() != 'false':
+    shallow = git(root, 'rev-parse', '--is-shallow-repository')
+    if shallow.returncode != 0:
+        sys.exit('git could not read the repository: ' + shallow.stderr.strip())
+    if shallow.stdout.strip() != 'false':
         sys.exit('this needs the whole history: fetch it first (actions/checkout with fetch-depth: 0)')
     version = json.loads(at(root, 'HEAD', 'package.json') or '{}').get('version')
     line = git(root, 'rev-list', '--first-parent', 'HEAD')
