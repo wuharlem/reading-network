@@ -1,29 +1,22 @@
-import json, os, unittest
+import json, os, re, unittest
 from helpers import ROOT, SAMPLE, dump, load, run
 
 PUBLIC = os.path.join(ROOT, 'tools', 'make_public_data.py')
 SAMPLER = os.path.join(ROOT, 'tools', 'make_sample.py')
 
-# what docs/DATA.md allows in a public data.json
-NODE_FIELDS = {
-    'book': {'label', 'original', 'year', 'lang', 'source'},
-    'author': {'label', 'original', 'country', 'years', 'source'},
-    'theme': {'label', 'original'},
-    'motif': {'label', 'original', 'question', 'questionEn'},
-    'field': {'label', 'original', 'level'},
-    'award': {'label', 'original'},
-}
-LINEAGE = {'note', 'how', 'aspect', 'ref', 'refNote'}
-EDGE_FIELDS = {'wrote': set(), 'theme': set(), 'motif': set(), 'field': set(), 'award': {'note', 'ref'},
-               'influence': LINEAGE, 'cite': LINEAGE, 'mention': LINEAGE}
+# the format every public data.json follows; docs/DATA.md explains the same thing for people
+FORMAT = load(os.path.join(ROOT, 'data', 'format.json'))
+NODE_FIELDS = {kind: set(spec['fields']) for kind, spec in FORMAT['nodes'].items()}
+EDGE_FIELDS = {kind: set(spec['fields']) for kind, spec in FORMAT['edges'].items()}
 # edge type -> (allowed source types, allowed target types)
-ENDS = {'wrote': ({'author'}, {'book'}), 'theme': ({'book'}, {'theme'}), 'motif': ({'theme'}, {'motif'}),
-        'field': ({'book'}, {'field'}), 'award': ({'book', 'author'}, {'award'})}
-PREFIX = {'book': 'b-', 'author': 'a-', 'theme': 't-', 'motif': 'm-', 'field': 'f-', 'award': 'aw-'}
+ENDS = {kind: (set(spec['from']), set(spec['to'])) for kind, spec in FORMAT['edges'].items() if 'from' in spec}
+PREFIX = {kind: spec['prefix'] for kind, spec in FORMAT['nodes'].items()}
 
 
 def check_public(test, data):
     """Asserts that data follows docs/DATA.md."""
+    test.assertEqual(set(data), {'version', 'nodes', 'edges'})
+    test.assertEqual(data['version'], FORMAT['version'])
     nodes = {n['id']: n for n in data['nodes']}
     test.assertEqual(len(nodes), len(data['nodes']), 'duplicate node ids')
     for n in data['nodes']:
@@ -50,10 +43,35 @@ def check_public(test, data):
             src, dst = ENDS[e['type']]
             test.assertIn(nodes[e['source']]['type'], src, where)
             test.assertIn(nodes[e['target']]['type'], dst, where)
-        if e['type'] in ('influence', 'cite', 'mention'):
+        if e['type'] in FORMAT['lineage']:
             test.assertTrue(e.get('note'), where + ' has no note')
+            test.assertFalse(set(e.get('how', [])) - set(FORMAT['how']), where)
+            test.assertFalse(set(e.get('aspect', [])) - set(FORMAT['aspect']), where)
             for url in e.get('ref', []):
                 test.assertRegex(url, r'^https?://', where)
+
+
+class FormatTest(unittest.TestCase):
+    """data/format.json is the one description of the format; these keep the other places that speak of it in step."""
+
+    def test_the_guide_for_people_names_everything_in_the_format(self):
+        with open(os.path.join(ROOT, 'docs', 'DATA.md'), encoding='utf-8') as f:
+            guide = f.read()
+        words = set(FORMAT['nodes']) | set(FORMAT['edges']) | set(FORMAT['how']) | set(FORMAT['aspect'])
+        words |= {spec['prefix'] for spec in FORMAT['nodes'].values()}
+        words |= {f for spec in list(FORMAT['nodes'].values()) + list(FORMAT['edges'].values()) for f in spec['fields']}
+        self.assertEqual(sorted(w for w in words if '`%s`' % w not in guide), [])
+        self.assertIn('`version`', guide)
+
+    def test_the_page_has_english_for_every_how_and_aspect(self):
+        with open(os.path.join(ROOT, 'src', 'js', 'i18n.js'), encoding='utf-8') as f:
+            words = f.read()
+        table = lambda name: set(re.findall(r'(\w+): "', words[words.index('const %s = {' % name):].split('};')[0]))
+        self.assertEqual(table('HOW'), set(FORMAT['how']))
+        self.assertEqual(table('ASP'), set(FORMAT['aspect']))
+
+    def test_lineage_types_are_edge_types(self):
+        self.assertLessEqual(set(FORMAT['lineage']), set(FORMAT['edges']))
 
 
 class SampleDataTest(unittest.TestCase):

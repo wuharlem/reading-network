@@ -1,5 +1,5 @@
 /* ---------- the basics every other file leans on: the data, names in the reader's language, small pieces of a page ----------
-   build.py puts PRIVATE, DATA_URL, REPO and DATA_REPO in front of this file. */
+   build.py puts PRIVATE, DATA_URL, DATA_VERSION, REPO and DATA_REPO in front of this file. */
 const $ = (id) => document.getElementById(id);
 const esc = (s) =>
   String(s == null ? "" : s).replace(

@@ -95,6 +95,8 @@ fetch(DATA_URL, { cache: "no-cache" })
     return r.json();
   })
   .then((j) => {
+    /* a data file without a version is version 1; one newer than this page knows is not guessed at */
+    if ((j.version || 1) > DATA_VERSION) throw new Error("newer");
     for (const n of j.nodes) N.set(n.id, n);
     for (const e of j.edges) {
       if (!N.has(e.source) || !N.has(e.target)) continue;
@@ -106,6 +108,6 @@ fetch(DATA_URL, { cache: "no-cache" })
     render();
     bootState();
   })
-  .catch(() => {
-    $("boot").textContent = t("loadFail");
+  .catch((err) => {
+    $("boot").textContent = t(err && err.message === "newer" ? "dataNewer" : "loadFail");
   });

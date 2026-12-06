@@ -1,3 +1,6 @@
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const { test, expect, data, node } = require('./site');
 
 const count = type => data.nodes.filter(n => n.type === type).length;
@@ -227,6 +230,16 @@ test.describe('public page with broken data', () => {
     await page.goto('http://rn.test/');
     await expect(page.locator('#boot')).not.toHaveText('載入中… Loading…');
     await expect(page.locator('#boot')).toBeVisible();
+  });
+});
+
+test.describe('public page with data in a newer format', () => {
+  const file = path.join(os.tmpdir(), 'rn-newer-data.json');
+  fs.writeFileSync(file, JSON.stringify({ ...data, version: 99 }));
+  test.use({ dataFile: file });
+  test('says the page needs updating instead of guessing', async ({ page, site }) => {
+    await page.goto('http://rn.test/');
+    await expect(page.locator('#boot')).toContainText('格式比這個頁面新');
   });
 });
 
