@@ -18,7 +18,8 @@ jobs:
       - name: Build the page
         env:
           MODE: ${{ vars.MODE || 'public' }}
-          DATA_URL: ${{ vars.DATA_URL }}
+          # the DATA_URL repository variable wins; the original repo falls back to its own dataset, forks to the sample
+          DATA_URL: ${{ vars.DATA_URL || (github.repository == 'wuharlem/reading-network' && 'https://raw.githubusercontent.com/wuharlem/reading-network-data/main/data.json') || '' }}
         run: |
           mkdir -p _site
           if [ -n "$DATA_URL" ]; then
