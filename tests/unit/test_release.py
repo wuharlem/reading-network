@@ -88,8 +88,16 @@ class ReleaseCommitTest(unittest.TestCase):
         self.h.commit('1.0.0')
         self.assertIsNone(release_commit(self.h.root))
 
-    def test_in_this_repository_it_finds_a_commit(self):
-        self.assertRegex(run(TOOL, '--commit').stdout.strip(), r'^[0-9a-f]{40}$')
+    def test_a_clone_without_its_history_is_refused(self):
+        self.h.commit('1.0.0', noted=['1.0.0'])
+        self.h.commit('1.1.0', noted=['1.1.0'])
+        self.h.commit()
+        with tempfile.TemporaryDirectory() as shallow:
+            got = subprocess.run(['git', 'clone', '-q', '--depth', '1', 'file://' + self.h.root, shallow], capture_output=True, text=True)
+            self.assertEqual(got.returncode, 0, got.stderr)
+            with self.assertRaises(SystemExit) as stopped:
+                release_commit(shallow)
+            self.assertIn('whole history', str(stopped.exception))
 
 
 class ReleaseTest(unittest.TestCase):
