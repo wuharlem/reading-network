@@ -15,5 +15,5 @@ nodes = [n for n in j['nodes'] if n['id'] in keep]
 edges = [e for e in E if e['source'] in keep and e['target'] in keep]
 d = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
 with open(dst, 'w', encoding='utf-8') as f:
-    f.write('{"version":%d,"nodes":[\n' % j.get('version', 1) + ',\n'.join(d(n) for n in nodes) + '\n],"edges":[\n' + ',\n'.join(d(e) for e in edges) + '\n]}\n')
+    f.write('{"format":%d,"nodes":[\n' % j.get('format', 1) + ',\n'.join(d(n) for n in nodes) + '\n],"edges":[\n' + ',\n'.join(d(e) for e in edges) + '\n]}\n')
 print('nodes', len(nodes), 'edges', len(edges))

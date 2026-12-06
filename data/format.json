@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "about": "The one description of a public data.json that programs read. docs/DATA.md explains it for people. tools/make_public_data.py, the tests, the page (its data version) and the data repository's validator all follow this file.",
+  "format": 1,
+  "about": "The one description of a public data.json that programs read. docs/DATA.md explains it for people. tools/make_public_data.py, the tests, the page (the format number it accepts) and the data repository's validator all follow this file. A data.json carries this number as \"format\"; its own \"version\" is the version of the dataset, not of the format.",
   "nodes": {
     "book": { "prefix": "b-", "fields": ["label", "original", "year", "lang", "source"] },
     "author": { "prefix": "a-", "fields": ["label", "original", "country", "years", "source"] },

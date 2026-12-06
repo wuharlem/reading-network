@@ -9,6 +9,7 @@ usage: python3 -I src/build.py <out dir> personal|public [data url]
 environment (all optional, set by the deploy workflow):
   SITE_URL              the public address of the page; with it the page gets og:url and og:image (<SITE_URL>og.png)
   SITE_REPO, DATA_REPO  "owner/name" on GitHub for the footer links; default to the original project's repositories
+  BUILD_COMMIT          the commit being built; the footer shows it beside the version from package.json
 
 Nothing is rewritten on the way: page.html has one slot for the styles and one for the script, and the files listed
 below are put into them in this order. The two modes differ only in which files they take and in the PRIVATE constant.
@@ -48,6 +49,23 @@ def repo_url(name, default):
     return 'https://github.com/' + value
 
 
+def data_format():
+    """The format number of the data this page understands: the one data/format.json describes."""
+    return json.loads(read('..', 'data', 'format.json'))['format']
+
+
+def version():
+    """The version of the code, from package.json; the footer shows it."""
+    return json.loads(read('..', 'package.json'))['version']
+
+
+def commit():
+    """The commit the page was built from, when the deploy workflow says so in BUILD_COMMIT; the footer shows it."""
+    sha = os.environ.get('BUILD_COMMIT', '').strip()
+    assert re.fullmatch(r'[0-9a-f]{7,40}|', sha), 'BUILD_COMMIT must be a commit id'
+    return sha
+
+
 def site_meta():
     url = os.environ.get('SITE_URL', '').strip()
     if not url:
@@ -62,8 +80,8 @@ def script(personal, data_url):
     """The page's whole script: the settings, then the source files, inside one function so nothing leaks into the window."""
     # "<" is written as \u003c, so that no value can open or close a tag or a comment inside the script element
     value = lambda v: json.dumps(v).replace('<', '\\u003c')
-    settings = 'const PRIVATE=%s, DATA_URL=%s, REPO=%s, DATA_REPO=%s;\n' % (
-        'true' if personal else 'false', value(data_url),
+    settings = 'const PRIVATE=%s, DATA_URL=%s, DATA_FORMAT=%d, VERSION=%s, COMMIT=%s, REPO=%s, DATA_REPO=%s;\n' % (
+        'true' if personal else 'false', value(data_url), data_format(), value(version()), value(commit()),
         value(repo_url('SITE_REPO', 'wuharlem/reading-network')),
         value(repo_url('DATA_REPO', 'wuharlem/reading-network-data')))
     files = JS_START + (JS_PERSONAL if personal else JS_PUBLIC) + JS_REST

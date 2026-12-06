@@ -1,0 +1,16 @@
+# 更新紀錄 Changelog
+
+程式的版號照 [Semantic Versioning](https://semver.org/lang/zh-TW/)：改了資料格式或建置指令而且舊的不能用，升第一碼（1.0.0 之前升第二碼）；加功能升第二碼；修 bug 升第三碼。
+版號寫在 `package.json`。合併到 `main` 時，如果這個版號還沒發過，GitHub Actions 會自動打 tag、發 Release，內容就是下面那一節。資料有自己的版號，見 [reading-network-data](https://github.com/wuharlem/reading-network-data)。
+
+## v0.1.0 (2026-12-06)
+
+第一個有版號的版本。
+
+- 頁面：作者頁（譜系圖和每條影響線的來源）、書頁（主題、對讀線索）、主題頁、問題頁、搜尋、中英文介面。
+- 地圖：譜系時間軸和主題旭日圖，圖上可以搜尋。找路徑：任兩個作者、書、主題或問題之間怎麼連起來。
+- 兩種模式：`public`，和加上閱讀狀態、評分、負擔的 `personal`。
+- 建置：`src/build.py` 把 `src/page.html`、`src/css/`、`src/js/` 接成一個 `index.html`。
+- 資料格式第 1 版，寫在 `data/format.json`；`data.json` 可以帶 `format` 和 `version`，頁面遇到比自己新的格式會直接說，不會亂猜。
+- 頁尾顯示程式版號、部署的 commit 和資料版號。
+- 測試：Python 單元測試、Playwright E2E（含雲端儲存的替身）、Prettier、ESLint；審查要看什麼寫在 `REVIEW.md`。

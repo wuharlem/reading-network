@@ -69,6 +69,12 @@ npm run lint                             # 排版（Prettier）和 ESLint；npm 
 
 每次 push 和 PR 都會在 GitHub Actions 跑一次。修改請走 feature branch 和 pull request，檢查通過才合併，見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
+## 版號 Versions
+
+- 程式的版號在 `package.json`，紀錄在 [CHANGELOG.md](CHANGELOG.md)。合併到 `main` 時如果版號是新的，會自動打 tag、發 GitHub Release。
+- 資料有自己的版號（`data.json` 的 `version`），在資料 repo 發 Release。
+- 網站頁尾會顯示三樣東西：程式版號、部署的 commit、資料版號。回報問題時附上這一行就知道是哪一版。
+
 ## 檔案 Layout
 
 | 路徑 | 內容 |
@@ -84,6 +90,8 @@ npm run lint                             # 排版（Prettier）和 ESLint；npm 
 | `src/js/app.js` | 路由、語言切換、載入資料 |
 | `src/build.py` | 把上面這些照順序放進 `page.html`，產生一個 `index.html`；兩種模式只差在拿哪些檔 |
 | `tools/lint.js` | 對組好的程式跑 ESLint |
+| `data/format.json` | 資料格式，程式讀的那一份（說明在 `docs/DATA.md`） |
+| `tools/release_notes.py` | 從 `CHANGELOG.md` 取出某一版的說明，發 Release 用 |
 | `tools/make_public_data.py` | 從帶個人欄位的資料切出公開層 |
 | `tools/make_sample.py` | 從公開資料切一份小範例 |
 | `tests/` | 單元測試（Python unittest） |

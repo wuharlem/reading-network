@@ -111,6 +111,15 @@ test.describe('public page', () => {
     await expect(links.nth(2)).toHaveAttribute('href', 'https://github.com/wuharlem/reading-network-data/issues/new');
   });
 
+  test('footer says which version of the code and of the data this is', async ({ page, site }) => {
+    await site.open();
+    const version = require('../package.json').version;
+    const line = page.locator('#foot-version');
+    await expect(line.locator('a').first()).toHaveText('程式 v' + version);
+    await expect(line.locator('a').first()).toHaveAttribute('href', 'https://github.com/wuharlem/reading-network/releases/tag/v' + version);
+    await expect(line).not.toContainText('資料 v'); // the sample carries no dataset version
+  });
+
   test('English page shows questions, countries, languages and counts in English', async ({ page, site }) => {
     await site.open();
     await page.locator('#lang-btn').click();
@@ -235,11 +244,22 @@ test.describe('public page with broken data', () => {
 
 test.describe('public page with data in a newer format', () => {
   const file = path.join(os.tmpdir(), 'rn-newer-data.json');
-  fs.writeFileSync(file, JSON.stringify({ ...data, version: 99 }));
+  fs.writeFileSync(file, JSON.stringify({ ...data, format: 99 }));
   test.use({ dataFile: file });
   test('says the page needs updating instead of guessing', async ({ page, site }) => {
     await page.goto('http://rn.test/');
     await expect(page.locator('#boot')).toContainText('格式比這個頁面新');
+  });
+});
+
+test.describe('public page with a versioned dataset', () => {
+  const file = path.join(os.tmpdir(), 'rn-versioned-data.json');
+  fs.writeFileSync(file, JSON.stringify({ ...data, version: '1.2.0' }));
+  test.use({ dataFile: file });
+  test('footer links to that release of the data', async ({ page, site }) => {
+    await site.open();
+    const link = page.locator('#foot-version a', { hasText: '資料 v1.2.0' });
+    await expect(link).toHaveAttribute('href', 'https://github.com/wuharlem/reading-network-data/releases/tag/v1.2.0');
   });
 });
 

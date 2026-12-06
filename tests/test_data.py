@@ -15,8 +15,10 @@ PREFIX = {kind: spec['prefix'] for kind, spec in FORMAT['nodes'].items()}
 
 def check_public(test, data):
     """Asserts that data follows docs/DATA.md."""
-    test.assertEqual(set(data), {'version', 'nodes', 'edges'})
-    test.assertEqual(data['version'], FORMAT['version'])
+    test.assertLessEqual(set(data), {'format', 'version', 'nodes', 'edges'})
+    test.assertEqual(data['format'], FORMAT['format'])
+    if 'version' in data:
+        test.assertRegex(data['version'], r'^\d+\.\d+\.\d+$')
     nodes = {n['id']: n for n in data['nodes']}
     test.assertEqual(len(nodes), len(data['nodes']), 'duplicate node ids')
     for n in data['nodes']:
@@ -62,6 +64,7 @@ class FormatTest(unittest.TestCase):
         words |= {f for spec in list(FORMAT['nodes'].values()) + list(FORMAT['edges'].values()) for f in spec['fields']}
         self.assertEqual(sorted(w for w in words if '`%s`' % w not in guide), [])
         self.assertIn('`version`', guide)
+        self.assertIn('`format`', guide)
 
     def test_the_page_has_english_for_every_how_and_aspect(self):
         with open(os.path.join(ROOT, 'src', 'js', 'i18n.js'), encoding='utf-8') as f:
@@ -168,6 +171,14 @@ class MakePublicDataTest(unittest.TestCase):
         line = next(e for e in data['edges'] if e['type'] == 'influence')
         self.assertEqual(line['note'], '乙說過受甲影響。')
         self.assertEqual(line['ref'], ['https://e.org/i'])
+
+    def test_dataset_version_is_written_when_given(self):
+        self.assertNotIn('version', self.cut())
+        data = self.cut('', '1.2.0')
+        self.assertEqual(data['version'], '1.2.0')
+        self.assertEqual(list(data)[:2], ['format', 'version'])
+        self.assertIn('refNote', next(e for e in data['edges'] if e['type'] == 'influence'))  # "" drops nothing
+        self.assertNotEqual(run(PUBLIC, dump(FULL), dump({}), '', 'next').returncode, 0)
 
     def test_fields_matching_the_pattern_are_dropped(self):
         line = lambda d: next(e for e in d['edges'] if e['type'] == 'influence')

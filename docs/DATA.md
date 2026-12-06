@@ -1,7 +1,14 @@
 # 資料格式 Data format
 
-頁面只讀一個檔：`data.json`，裡面是 `{"nodes": [...], "edges": [...]}`。沒有值的欄位直接省略。
-The page reads one file, `data.json`, shaped `{"nodes": [...], "edges": [...]}`. Leave out any field that has no value.
+頁面只讀一個檔：`data.json`，裡面是 `{"format": 1, "version": "1.0.0", "nodes": [...], "edges": [...]}`。沒有值的欄位直接省略。
+The page reads one file, `data.json`, shaped `{"format": 1, "version": "1.0.0", "nodes": [...], "edges": [...]}`. Leave out any field that has no value.
+
+這份文件是寫給人看的。程式讀的是 [`data/format.json`](../data/format.json)：切公開層的工具、測試、頁面、資料 repo 的檢查都照它，所以改格式要從那個檔改起，再回來改這份說明（測試會檢查兩邊有沒有對上）。
+
+## 格式編號和資料版號 Format and version
+
+- `format`：資料格式的編號，現在是 `1`。格式改到舊頁面讀不懂的時候才加一。頁面遇到比自己認得的還新的編號，會請讀者更新頁面，不會硬讀。沒寫就當成 `1`。
+- `version`：這份資料自己的版號（選填），寫成 `1.2.0` 這樣的三段。頁尾會顯示它，並連到資料 repo 的同名 Release。跟格式編號無關：加書、加線、修正錯字都只動 `version`。
 
 ## 節點 Nodes
 
@@ -52,5 +59,7 @@ The page reads one file, `data.json`, shaped `{"nodes": [...], "edges": [...]}`.
 如果你自己的 `data.json` 帶了個人層欄位，用這支工具切出可以公開的那一層（只留上面兩張表列出的欄位）：
 
 ```
-python3 -I tools/make_public_data.py <你的 data.json> <輸出的公開 data.json>
+python3 -I tools/make_public_data.py <你的 data.json> <輸出的公開 data.json> [regex] [version]
 ```
+
+`regex` 是要另外擋掉的字（例如你自己的名字），不需要就寫 `""`；`version` 是這次要發佈的資料版號。

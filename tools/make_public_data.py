@@ -1,10 +1,11 @@
 """Cuts the public layer out of a data.json that also carries personal fields.
 
-usage: python3 -I tools/make_public_data.py <full data.json> <public data.json> [regex]
+usage: python3 -I tools/make_public_data.py <full data.json> <public data.json> [regex] [version]
 
 Only the node and edge types and the fields listed in data/format.json are kept (docs/DATA.md explains them).
 Hidden nodes are dropped, and so is any node left without a single line (a translator whose only line was private, for one).
-regex: a text field matching it is dropped (your own name, say); without it nothing more is dropped.
+regex: a text field matching it is dropped (your own name, say); without it, or with "", nothing more is dropped.
+version: the version of the dataset you are about to publish, such as 1.2.0; written into the file as "version".
 """
 import json
 import os
@@ -20,7 +21,7 @@ def load_format():
         return json.load(f)
 
 
-def cut(data, fmt, private=None):
+def cut(data, fmt, private=None, version=None):
     """Returns (public data, ids of the nodes dropped because no line was left)."""
     nodes = []
     for n in data['nodes']:
@@ -45,23 +46,30 @@ def cut(data, fmt, private=None):
     used = {x for e in edges for x in (e['source'], e['target'])}
     alone = [n['id'] for n in nodes if n['id'] not in used]
     nodes = [n for n in nodes if n['id'] in used]
-    return {'version': fmt['version'], 'nodes': nodes, 'edges': edges}, alone
+    public = {'format': fmt['format']}
+    if version:
+        public['version'] = version
+    public.update(nodes=nodes, edges=edges)
+    return public, alone
 
 
 def dumps(data):
     """One node or edge per line, so that a change to the data shows up as changed lines."""
     line = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
-    return '{"version":%d,"nodes":[\n%s\n],"edges":[\n%s\n]}\n' % (
-        data['version'], ',\n'.join(line(n) for n in data['nodes']), ',\n'.join(line(e) for e in data['edges']))
+    head = ''.join('%s:%s,' % (line(k), line(data[k])) for k in ('format', 'version') if k in data)
+    return '{%s"nodes":[\n%s\n],"edges":[\n%s\n]}\n' % (
+        head, ',\n'.join(line(n) for n in data['nodes']), ',\n'.join(line(e) for e in data['edges']))
 
 
 def main(argv):
-    if len(argv) not in (2, 3):
+    if len(argv) not in (2, 3, 4):
         sys.exit(__doc__)
     with open(argv[0], encoding='utf-8') as f:
         full = json.load(f)
-    private = re.compile(argv[2]) if len(argv) > 2 else None
-    public, alone = cut(full, load_format(), private)
+    private = re.compile(argv[2]) if len(argv) > 2 and argv[2] else None
+    version = argv[3] if len(argv) > 3 else None
+    assert version is None or re.fullmatch(r'\d+\.\d+\.\d+', version), 'version must look like 1.2.0'
+    public, alone = cut(full, load_format(), private, version)
     text = dumps(public)
     json.loads(text)
     with open(argv[1], 'w', encoding='utf-8') as f:

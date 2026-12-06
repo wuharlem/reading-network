@@ -152,10 +152,14 @@ class BuildTest(unittest.TestCase):
 
     def copy_of_src(self):
         """A copy of src/ to change freely: build.py reads the files beside itself, so the copy builds from the copy."""
-        folder = os.path.join(tempfile.mkdtemp(), 'src')
-        shutil.copytree(SRC, folder)
-        self.addCleanup(shutil.rmtree, os.path.dirname(folder))
-        return folder
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        shutil.copytree(SRC, os.path.join(root, 'src'))
+        # the two files outside src/ that build.py reads: the data format and the version
+        os.mkdir(os.path.join(root, 'data'))
+        shutil.copy(os.path.join(SRC, '..', 'data', 'format.json'), os.path.join(root, 'data'))
+        shutil.copy(os.path.join(SRC, '..', 'package.json'), root)
+        return os.path.join(root, 'src')
 
     def test_a_source_file_nobody_listed_stops_the_build(self):
         for kind in ('css', 'js'):
@@ -181,6 +185,22 @@ class BuildTest(unittest.TestCase):
             self.assertNotIn('</script', script)
             self.assertNotIn('<!--', script)
             self.assertIn(json.dumps(url).replace('<', '\\u003c'), script)
+
+    def test_page_accepts_the_data_format_of_the_format_file(self):
+        with open(os.path.join(SRC, '..', 'data', 'format.json'), encoding='utf-8') as f:
+            number = json.load(f)['format']
+        self.assertIn('DATA_FORMAT=%d,' % number, build('public')[1])
+
+    def test_page_carries_its_version_and_the_commit_it_was_built_from(self):
+        with open(os.path.join(SRC, '..', 'package.json'), encoding='utf-8') as f:
+            version = json.load(f)['version']
+        _, html = build('public')
+        self.assertIn('VERSION="%s", COMMIT="",' % version, html)
+        _, html = build('public', env={'BUILD_COMMIT': '82ee9a2eab16200f67e29533ba373dd21450071d'})
+        self.assertIn('COMMIT="82ee9a2eab16200f67e29533ba373dd21450071d",', html)
+        p, html = build('public', env={'BUILD_COMMIT': '"><script>'})
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIsNone(html)
 
     def test_unknown_mode_fails(self):
         p, html = build('everything')
