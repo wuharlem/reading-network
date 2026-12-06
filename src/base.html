@@ -195,13 +195,13 @@ const T={
   startQ:"從一個問題開始",startQHint:"每個問題底下是一群用不同方式回答它的書。",
   up:"受誰影響",down:"影響了誰",upN:n=>"上游 "+n,downN:n=>"下游 "+n,noUp:"上游還沒有查到有來源的線。",noDown:"下游還沒有查到有來源的線。",noLines:"這位作者在這裡還沒有查到有來源的影響線，所以沒有上下游圖。沒查到不代表沒有。",
   hisBooks:"在這裡的書",noBooks:"這裡還沒有收這位作者的書。",
-  source:"來源",pending:"來源連結待補",how:"怎麼知道的",aspect:"影響在哪方面",
+  source:"來源",pending:"來源連結待補",
   influence:"影響",cite:"引用",mention:"書中提到",
-  year:"首次出版",lang:"原文語言",field:"領域",award:"獲獎",country:"國籍",years:"生卒",
+  year:"首次出版",lang:"原文語言",field:"領域",award:"獲獎",
   themes:"主題",asks:"這本書在問",lineage:"這本書的線",near:"對讀線索",nearHint:"不同作者、不同系列的書，依共同的主題、同一個問題、譜系線排序；只有兩三本書共用的主題算得比較重，同一個問題算一半。這是網絡算出來的線索，不是誰挑的。",noThemes:"這本書還沒有標主題。",
   shared:"共同",authorLine:"作者的譜系",booksUnder:"這個主題下的書",booksAsk:"在回答這個問題的書",themesUnder:"底下的主題",
   flowHint:"上面是直接影響這位作者的人，下面是他直接影響的人。每個名字都能點；每條線的說明和來源在下面。",treeHint:"左邊影響右邊。方塊是直接的上游或下游，同一列的小字是再往外一層（每支最多列兩個，其餘用 +n）。同一欄兩人之間若有弧線，表示他們彼此也有影響（人多時不畫）；虛線是引用或書中提到。每條線的說明和來源在下面。",treeHint1:"左邊影響右邊。虛線是引用或書中提到。每條線的說明和來源在下面。",skip:"跳到內容",home:"← 回首頁",notFound:"找不到這一頁。",loadFail:"讀不到資料，請重新整理。",
-  foot:"書目和影響線都上網查證過才收；沒有來源的不收，來源連結還沒補上的會標出來。分類和問句是整理者的判斷。",noteLang:"",nBooks:n=>n+" 本書",code:"程式",data:"資料",report:"回報錯誤或提供更好的來源",made:"用閱讀網絡做的"},
+  foot:"書目和影響線都上網查證過才收；沒有來源的不收，來源連結還沒補上的會標出來。分類和問句是整理者的判斷。",noteLang:"",nBooks:n=>n+" 本書",code:"程式",data:"資料",report:"回報錯誤或提供更好的來源"},
  en:{brand:"Reading Network",search:"Find a writer, a book, a theme…",searchLabel:"Search writers, books, themes or questions",none:"Nothing found for",other:"中文",
   author:"Writer",book:"Book",theme:"Theme",motif:"Question",
   heroH:"Who shaped whom, and who was answering whom.",lede:"A map of literature held together by sources. Walk in from a writer, or from a question.",sA:"writers",sB:"books",sL:"sourced lines of influence",chainCap:"The longest line here, from upstream to downstream",basis:"Basis",asp:"Passed on",
@@ -210,14 +210,14 @@ const T={
   startQ:"Start from a question",startQHint:"Under each question is a group of books that answer it differently.",
   up:"Shaped by",down:"Shaped",upN:n=>n+" upstream",downN:n=>n+" downstream",noUp:"No sourced upstream line found yet.",noDown:"No sourced downstream line found yet.",noLines:"No sourced line of influence has been found for this writer yet, so there is no picture. That does not mean there is none.",
   hisBooks:"Books here",noBooks:"No books by this writer here yet.",
-  source:"Source",pending:"Source link still to be added",how:"How we know",aspect:"What was passed on",
+  source:"Source",pending:"Source link still to be added",
   influence:"Influence",cite:"Cites",mention:"Mentions",
-  year:"First published",lang:"Original language",field:"Field",award:"Awards",country:"Country",years:"Life",
+  year:"First published",lang:"Original language",field:"Field",award:"Awards",
   themes:"Themes",asks:"This book asks",lineage:"Lines from this book",near:"Read it alongside",nearHint:"Books by other writers and outside its series, ranked by shared themes, a shared question and lines of influence; a theme only two or three books share counts for more, a shared question for half. These are worked out from the network, not picked by hand.",noThemes:"No themes recorded for this book yet.",
   shared:"Shared",authorLine:"The writer's lineage",booksUnder:"Books under this theme",booksAsk:"Books answering this question",themesUnder:"Themes under it",
   flowHint:"Above are the people who shaped this writer directly, below the people this writer shaped. Every name is a link; the notes and sources for each line are below.",treeHint:"The left shapes the right. Boxes are direct; the small names on the same row are one step further out (two per branch, the rest as +n). An arc between two boxes in one column means one also shaped the other (left out when the column is crowded); dashed lines are citations or mentions. Notes and sources for each line are below.",treeHint1:"The left shapes the right. Dashed lines are citations or mentions. Notes and sources for each line are below.",skip:"Skip to content",home:"← Home",notFound:"This page does not exist.",loadFail:"Could not load the data. Please reload.",
   foot:"Every book and every line was checked against a source before it was added. Lines without a source are left out; lines whose link is still missing are marked. Themes and questions are the curator's judgement.",
-  noteLang:"Notes on each line are in Chinese for now.",nBooks:n=>n+(n===1?" book":" books"),code:"Code",data:"Data",report:"Report an error or a better source",made:"Made with Reading Network"}
+  noteLang:"Notes on each line are in Chinese for now.",nBooks:n=>n+(n===1?" book":" books"),code:"Code",data:"Data",report:"Report an error or a better source"}
 };
 const HOW={"自述":"Own account","評論":"Critics","師承":"Teacher and pupil","致敬":"Homage","改寫":"Rewriting","回應":"Response","同一作者":"Same writer"};
 const ASP={"思想":"Ideas","啟蒙":"First spark","文體":"Style","形式":"Form","題材":"Subject","主題":"Theme"};
@@ -428,28 +428,32 @@ $("lang-btn").addEventListener("click",()=>{ L=L==="zh"?"en":"zh"; try{ localSto
 
 /* ---------- search ---------- */
 const norm=s=>String(s||"").trim().toLowerCase();
-let hits=[], hi=0;
-function drawSearch(){
-  const q=norm($("q").value), list=$("q-list");
-  if(!q){ list.hidden=true; $("q").setAttribute("aria-expanded","false"); hits=[]; return; }
-  const sc=n=>{ const a=norm(n.label), o=norm(n.original), k=norm(n.question)+" "+norm(n.questionEn); return a===q||o===q?0:a.startsWith(q)||o.startsWith(q)?1:a.includes(q)||o.includes(q)?2:k.includes(q)?3:9; };
-  const rank={author:0,book:1,theme:2,motif:3};
-  hits=[...N.values()].filter(n=>n.type in rank).map(n=>[sc(n),n]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]||rank[x[1].type]-rank[y[1].type]).slice(0,10).map(x=>x[1]);
-  hi=Math.min(hi,Math.max(hits.length-1,0));
-  list.innerHTML=hits.length?hits.map((n,i)=>'<li role="option" id="q-o'+i+'" data-id="'+esc(n.id)+'" aria-selected="'+(i===hi)+'"><span class="k">'+t(n.type)+'</span><span>'+esc(name(n))+'</span>'+(alt(n)?'<span class="o">'+esc(alt(n))+'</span>':"")+'</li>').join(""):'<li class="none" role="option" aria-disabled="true">'+t("none")+(L==="zh"?"「"+esc($("q").value.trim())+"」":' "'+esc($("q").value.trim())+'"')+'</li>';
-  list.hidden=false; $("q").setAttribute("aria-expanded","true"); $("q").setAttribute("aria-activedescendant",hits.length?"q-o"+hi:"");
+/* a search box with a list under it, used by the header and by the maps. q is the input, list its <ul>, prefix names the options.
+   opts.items(v) returns the matches for the typed text (lower case) as [{id, k (kind label), name, o (second line)}], best first;
+   opts.pick(id) is called with the chosen one; opts.none(text) is the line shown when nothing matches (already safe to put in the page). */
+function combobox(q,list,prefix,opts){
+  let hits=[], hi=0;
+  const shut=()=>{ list.hidden=true; q.setAttribute("aria-expanded","false"); };
+  const draw=()=>{ const v=norm(q.value); if(!v){ shut(); hits=[]; return; }
+    hits=opts.items(v).slice(0,10); hi=Math.min(hi,Math.max(hits.length-1,0));
+    list.innerHTML=hits.length?hits.map((h,i)=>'<li role="option" id="'+prefix+i+'" data-id="'+esc(h.id)+'" aria-selected="'+(i===hi)+'"><span class="k">'+esc(h.k)+'</span><span>'+esc(h.name)+'</span>'+(h.o?'<span class="o">'+esc(h.o)+'</span>':"")+'</li>').join(""):'<li class="none" role="option" aria-disabled="true">'+opts.none(q.value.trim())+'</li>';
+    list.hidden=false; q.setAttribute("aria-expanded","true"); q.setAttribute("aria-activedescendant",hits.length?prefix+hi:""); };
+  const go=id=>{ q.value=""; draw(); q.blur(); opts.pick(id); };
+  q.oninput=()=>{ hi=0; draw(); }; q.onfocus=draw;
+  q.onkeydown=ev=>{
+    if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ ev.preventDefault(); if(hits.length){ hi=(hi+(ev.key==="ArrowDown"?1:hits.length-1))%hits.length; draw(); } }
+    else if(ev.key==="Enter"){ ev.preventDefault(); if(hits[hi]) go(hits[hi].id); }
+    else if(ev.key==="Escape"){ q.value=""; draw(); } };
+  list.onmousedown=ev=>ev.preventDefault();
+  list.onclick=ev=>{ const li=ev.target.closest("li[data-id]"); if(li) go(li.dataset.id); };
+  q.onblur=()=>setTimeout(shut,120);
 }
-function go(id){ $("q").value=""; drawSearch(); $("q").blur(); location.hash=id; }
-$("q").addEventListener("input",()=>{ hi=0; drawSearch(); });
-$("q").addEventListener("focus",drawSearch);
-$("q").addEventListener("keydown",ev=>{
-  if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ ev.preventDefault(); if(hits.length){ hi=(hi+(ev.key==="ArrowDown"?1:hits.length-1))%hits.length; drawSearch(); } }
-  else if(ev.key==="Enter"){ ev.preventDefault(); if(hits[hi]) go(hits[hi].id); }
-  else if(ev.key==="Escape"){ $("q").value=""; drawSearch(); }
-});
-$("q-list").addEventListener("mousedown",ev=>ev.preventDefault());
-$("q-list").addEventListener("click",ev=>{ const li=ev.target.closest("li[data-id]"); if(li) go(li.dataset.id); });
-$("q").addEventListener("blur",()=>setTimeout(()=>{ $("q-list").hidden=true; $("q").setAttribute("aria-expanded","false"); },120));
+const SRANK={author:0,book:1,theme:2,motif:3};
+combobox($("q"),$("q-list"),"q-o",{
+  items:q=>{ const sc=n=>{ const a=norm(n.label), o=norm(n.original), k=norm(n.question)+" "+norm(n.questionEn); return a===q||o===q?0:a.startsWith(q)||o.startsWith(q)?1:a.includes(q)||o.includes(q)?2:k.includes(q)?3:9; };
+    return [...N.values()].filter(n=>n.type in SRANK).map(n=>[sc(n),n]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]||SRANK[x[1].type]-SRANK[y[1].type]).slice(0,10).map(x=>({id:x[1].id,k:t(x[1].type),name:name(x[1]),o:alt(x[1])})); },
+  pick:id=>{ location.hash=id; },
+  none:v=>t("none")+(L==="zh"?"「"+esc(v)+"」":' "'+esc(v)+'"') });
 
 fetch("data.json",{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(j=>{
   for(const n of j.nodes) N.set(n.id,n);
