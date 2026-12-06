@@ -1,0 +1,50 @@
+# 資料格式 Data format
+
+頁面只讀一個檔：`data.json`，裡面是 `{"nodes": [...], "edges": [...]}`。沒有值的欄位直接省略。
+The page reads one file, `data.json`, shaped `{"nodes": [...], "edges": [...]}`. Leave out any field that has no value.
+
+## 節點 Nodes
+
+每個節點都有 `id`（只能用英數和 `-`，同時是網址的 `#` 片段）、`type`、`label`（顯示名稱）、`original`（原文名稱，英文介面顯示這個）。
+
+| type | id 前綴 | 其他欄位 |
+|---|---|---|
+| `book` 書 | `b-` | `year` 原作首次出版年（數字）、`lang` 原文語言、`source` 來源網址陣列 |
+| `author` 作者 | `a-` | `country` 國家、`years` 生卒年（如 `1883–1924`）、`source` |
+| `theme` 主題 | `t-` | |
+| `motif` 母題 | `m-` | `question` 這個母題在問的問題；把相近的主題收在一起 |
+| `field` 領域 | `f-` | `level`：`大類` 或 `文類` |
+| `award` 獎項 | `aw-` | |
+
+## 連線 Edges
+
+每條連線有 `type`、`source`、`target`（都是節點 id）。
+
+| type | source → target | 其他欄位 |
+|---|---|---|
+| `wrote` | 作者 → 書 | |
+| `theme` | 書 → 主題 | |
+| `motif` | 主題 → 母題 | |
+| `field` | 書 → 領域 | |
+| `award` | 書或作者 → 獎項 | `note`、`ref` |
+| `influence` | 影響別人的 → 受影響的 | `note` 說明、`how` 怎麼知道的（陣列，如 `["自述"]`）、`aspect` 影響在哪方面（陣列）、`ref` 來源網址陣列、`refNote` 來源的補充說明 |
+| `cite`、`mention` | 被引用或被提到的 → 引用它的 | 同 `influence` |
+
+譜系線（`influence`、`cite`、`mention`）是這個網絡的重點：每一條都應該有 `ref` 來源，`note` 寫清楚繼承了什麼、怎麼轉化。
+
+## 個人層 Personal layer
+
+`personal` 模式的頁面還會讀下面這些選填欄位，公開資料不需要它們：
+
+- 書：`isbn`、`readLang` 閱讀語言、`series` 系列、`diff` 難度估計、`loadEst` 負擔估計、`rec` 與 `recWhy` 建議、`byClaude` 與 `pickWhy`（別人推薦、不是自己加的書）。
+- 連線：`translated`（譯者 → 書）、`form`（書 → 形式）。
+
+閱讀狀態、評分、讀完日期、自己填的負擔與難度**不在 `data.json` 裡**。它們存在瀏覽器的 localStorage（鍵 `reading-network-overlay-v1`），不會離開你的裝置，也不會進任何 repo。
+
+## 從私人資料切出公開資料
+
+如果你自己的 `data.json` 帶了個人層欄位，用這支工具切出可以公開的那一層（只留上面兩張表列出的欄位）：
+
+```
+python3 -I tools/make_public_data.py <你的 data.json> <輸出的公開 data.json>
+```

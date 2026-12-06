@@ -1,0 +1,6 @@
+_site/
+__pycache__/
+node_modules/
+# your own data and personal state never belong in this repo
+/data/private/
+*.private.json
