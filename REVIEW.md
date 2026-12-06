@@ -21,4 +21,4 @@ What a reviewer of a pull request here should look for, beyond ordinary bugs. Cl
 ## Skip
 
 - Formatting: Prettier decides it and CI checks it.
-- Files under `data/sample/`, `docs/img/` and `package-lock.json`, unless the change is about them.
+- Files under `data/sample/`, `docs/img/`, `src/static/` and `package-lock.json`, unless the change is about them.

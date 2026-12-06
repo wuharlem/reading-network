@@ -36,6 +36,7 @@ git commit -am "Fix ..." && git push -u origin fix-something
 - 地圖：`src/js/maps.js`（共用）、`lanes.js`、`sunburst.js`；找路徑：`src/js/paths.js`；搜尋框：`src/js/search.js`
 - 測試：單元測試在 `tests/unit/`，E2E 在 `tests/e2e/`。
 - `tools/` 放給使用者處理資料的工具，`scripts/` 放開發和 CI 用的腳本，新的檔照這個分。
+- `src/static/` 放跟頁面一起部署的檔（現在只有 `og.png`）。複製它的是 `.github/workflows/pages.yml`，不是 `build.py`，加新檔要在那裡加一行。
 - 組裝：`src/build.py`。它只把檔案照順序接起來，不改寫內容。加新的 JS 檔要記得寫進它的清單。
 - 這些 JS 檔會被接成同一個函式，所以彼此看得到對方的名字，不用 import。ESLint 檢查的是接好之後的程式（`scripts/lint.js`），報錯時會指回原本的檔案和行號。
 - 視覺上的修改先看 [docs/DESIGN.md](docs/DESIGN.md)，只用裡面定義的顏色、字體、間距。

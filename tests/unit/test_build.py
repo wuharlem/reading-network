@@ -4,7 +4,7 @@ import re
 import shutil
 import tempfile
 import unittest
-from helpers import SRC, build, run
+from helpers import ROOT, SRC, build, run
 
 JS = os.path.join(SRC, 'js')
 # interface words read through a variable, with the expression that reads them; every other word must appear inside a t(...) call
@@ -212,20 +212,24 @@ class BuildTest(unittest.TestCase):
 
     def test_files_the_workflows_and_scripts_name_exist(self):
         """A file moved without its workflow would only fail at the next deploy or release, after the merge."""
-        root = os.path.join(SRC, '..')
-        named = set()
-        for folder, pattern in (('.github/workflows', r'(?:cp|python3 -I|node) ((?:src|scripts|tools|data|tests)/[\w./-]+)'),):
-            for name in os.listdir(os.path.join(root, folder)):
-                with open(os.path.join(root, folder, name), encoding='utf-8') as f:
-                    named.update(re.findall(pattern, f.read()))
-        with open(os.path.join(root, 'package.json'), encoding='utf-8') as f:
-            named.update(re.findall(r'(?:node|-s) ((?:scripts|tools|tests)/[\w./-]+)', f.read()))
-        self.assertIn('src/static/og.png', named)
-        self.assertIn('scripts/release_notes.py', named)
-        self.assertIn('scripts/lint.js', named)
-        self.assertIn('tests/unit', named)
+        texts = []
+        folder = os.path.join(ROOT, '.github', 'workflows')
+        for name in sorted(os.listdir(folder)):
+            with open(os.path.join(folder, name), encoding='utf-8') as f:
+                texts.append(f.read())
+        with open(os.path.join(ROOT, 'package.json'), encoding='utf-8') as f:
+            texts.append(json.dumps(json.load(f)['scripts']))
+        # any word that starts with one of the repository's own folders
+        named = set(re.findall(r'(?<![\w./-])((?:src|scripts|tools|data|tests|docs)/[\w./-]*\w)', '\n'.join(texts)))
+        for expected in ('src/static/og.png', 'src/build.py', 'scripts/release_notes.py', 'scripts/lint.js',
+                         'data/sample/data.json', 'tests/unit'):
+            self.assertIn(expected, named)
         for path in sorted(named):
-            self.assertTrue(os.path.exists(os.path.join(root, path)), path + ' is named but does not exist')
+            self.assertTrue(os.path.exists(os.path.join(ROOT, path)), path + ' is named but does not exist')
+        # the unit tests are found by folder: an old folder that still exists would run nothing and pass
+        targets = set(re.findall(r'discover -s (\S+?)["\s]', '\n'.join(texts)))
+        self.assertEqual(targets, {'tests/unit'})
+        self.assertTrue(any(f.startswith('test_') for f in os.listdir(os.path.join(ROOT, 'tests', 'unit'))))
 
 
 if __name__ == '__main__':

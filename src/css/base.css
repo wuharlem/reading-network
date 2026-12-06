@@ -804,6 +804,7 @@ footer {
     scroll-behavior: auto !important;
   }
 }
+
 /* the navigation row */
 .nav {
   display: flex;
