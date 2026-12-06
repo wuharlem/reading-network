@@ -180,33 +180,10 @@ function authorPage(a) {
       : "")
   );
 }
-function bookPage(b) {
-  const au = authorsOf(b.id),
-    th = out(b.id, "theme").map((e) => N.get(e.target)),
-    fields = out(b.id, "field").map((e) => name(N.get(e.target)));
-  const aw = out(b.id, "award")
-    .map((e) => name(N.get(e.target)) + (e.note ? " " + e.note : ""))
-    .concat(
-      au.flatMap((a) =>
-        out(a.id, "award").map(
-          (e) => name(a) + (L === "zh" ? "：" : ": ") + name(N.get(e.target)) + (e.note ? " " + e.note : ""),
-        ),
-      ),
-    );
-  const ms = new Map();
-  for (const x of th)
-    for (const e of out(x.id, "motif")) {
-      const m = N.get(e.target);
-      if (m.question) ms.set(m.id, m);
-    }
-  const rows = [];
-  if (b.year) rows.push([t("year"), b.year]);
-  if (b.lang) rows.push([t("lang"), lg(b.lang)]);
-  if (fields.length) rows.push([t("field"), fields.join(L === "zh" ? "、" : ", ")]);
-  if (aw.length) rows.push([t("award"), aw.join(L === "zh" ? "；" : "; ")]);
-  /* reading-alongside clues, worked out from the network: a theme two or three books share counts for more than one thirty books share;
-     a shared question (motif) counts half; a line of influence between the two books counts 1 (cite .5, mention .25), one between their writers .5.
-     Books by the same writer or in the same series are left out. */
+/* reading-alongside clues, worked out from the network: a theme two or three books share counts for more than one thirty books share;
+   a shared question (motif) counts half; a line of influence between the two books counts 1 (cite .5, mention .25), one between their writers .5.
+   Books by the same writer or in the same series are left out. */
+function alongside(b, au, th, ms) {
   const sc = new Map(),
     get = (id) => {
       let o = sc.get(id);
@@ -256,11 +233,37 @@ function bookPage(b) {
       }
     }
   const mine = new Set(au.map((a) => a.id));
-  const near = [...sc]
+  return [...sc]
     .map(([id, o]) => Object.assign({ b: N.get(id) }, o))
     .filter((x) => x.b && !authorsOf(x.b.id).some((a) => mine.has(a.id)) && !(b.series && x.b.series === b.series))
     .sort((x, y) => y.s - x.s)
     .slice(0, 8);
+}
+function bookPage(b) {
+  const au = authorsOf(b.id),
+    th = out(b.id, "theme").map((e) => N.get(e.target)),
+    fields = out(b.id, "field").map((e) => name(N.get(e.target)));
+  const aw = out(b.id, "award")
+    .map((e) => name(N.get(e.target)) + (e.note ? " " + e.note : ""))
+    .concat(
+      au.flatMap((a) =>
+        out(a.id, "award").map(
+          (e) => name(a) + (L === "zh" ? "：" : ": ") + name(N.get(e.target)) + (e.note ? " " + e.note : ""),
+        ),
+      ),
+    );
+  const ms = new Map();
+  for (const x of th)
+    for (const e of out(x.id, "motif")) {
+      const m = N.get(e.target);
+      if (m.question) ms.set(m.id, m);
+    }
+  const rows = [];
+  if (b.year) rows.push([t("year"), b.year]);
+  if (b.lang) rows.push([t("lang"), lg(b.lang)]);
+  if (fields.length) rows.push([t("field"), fields.join(L === "zh" ? "、" : ", ")]);
+  if (aw.length) rows.push([t("award"), aw.join(L === "zh" ? "；" : "; ")]);
+  const near = alongside(b, au, th, ms);
   const lchip = (e) => '<li class="chip asp">' + esc(name(N.get(e.source)) + " → " + name(N.get(e.target))) + "</li>";
   const lin = ups(b.id).concat(downs(b.id));
   let h = head(

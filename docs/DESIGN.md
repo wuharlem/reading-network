@@ -196,3 +196,9 @@
 - 測試收在一起：`tests/*.py` 變成 `tests/unit/`，`e2e/` 變成 `tests/e2e/`。
 - `tools/` 只放給使用者處理資料的工具；開發和 CI 用的 `lint.js`、`release_notes.py` 搬到 `scripts/`。
 - 跟頁面一起部署的 `og.png` 從 `docs/img/` 搬到 `src/static/`。
+
+## 23. 邏輯測試（2026-12-06）
+
+- `tests/logic/` 用 Node 內建的 test runner 直接跑 `src/js` 的原始檔（`load.js` 照 `build.py` 的順序接起 `core.js`、`i18n.js`、`personal-stub.js`、`paths.js`、`pages.js`、`tree.js`），不開瀏覽器。每個測試自己造一個幾個節點的小網絡。
+- 為了能這樣測，搬了兩段程式，行為沒變：讀資料進 `N`、`IN`、`OUT` 的迴圈從 `app.js` 搬到 `core.js` 的 `takeData()`；書頁算對讀線索的那段從 `bookPage()` 拆成 `alongside()`。
+- 測的是第 15 節寫的規則：路徑成本（書 0.5，其他是 ln(1+線數)，問題再乘 1.5，走過的節點變貴所以第二條路會不同）、對讀線索的權重（主題 1/ln(1+本數)，問題減半，書對書的影響 1、引用 0.5、提到 0.25，作者之間 0.5，同作者和同系列不列，最多 8 本）、最長影響鏈、譜系圖每支列兩個其餘 +n。

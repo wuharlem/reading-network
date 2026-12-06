@@ -60,11 +60,13 @@ python3 -I src/build.py <輸出資料夾> personal|public [資料網址]
 
 ```
 python3 -m unittest discover -s tests/unit    # 單元測試：產生器、切公開層、範例資料格式（只需要 Python）
+npm run test:logic                       # 邏輯測試：找路徑、對讀線索、譜系圖怎麼算（只需要 Node，不用瀏覽器）
 npm ci && npx playwright test            # E2E：用本機的 Chrome 跑建好的頁面，不連外網
 npm run lint                             # 排版（Prettier）和 ESLint；npm run format 會自動排好
 ```
 
 - `tests/unit/`：`build.py` 兩種模式與資料網址、`make_public_data.py` 會不會漏出個人欄位、`make_sample.py`、範例資料是否符合 [docs/DATA.md](docs/DATA.md)。
+- `tests/logic/`：直接在 Node 裡跑 `src/js` 的原始檔，用幾個節點的小網絡檢查算出來的東西：找路徑的成本和順序、對讀線索的分數、最長的影響鏈、譜系圖每支列幾個名字。
 - `tests/e2e/`：搜尋、作者頁、書頁、語言切換、兩張地圖、找路徑、資料載入失敗；個人模式的狀態、評分、讀完日期、負擔有沒有存進 localStorage，以及這些資料不會送出瀏覽器。
 
 每次 push 和 PR 都會在 GitHub Actions 跑一次。修改請走 feature branch 和 pull request，檢查通過才合併，見 [CONTRIBUTING.md](CONTRIBUTING.md)。
@@ -94,6 +96,7 @@ npm run lint                             # 排版（Prettier）和 ESLint；npm 
 | `tools/` | 給你處理資料用的：`make_public_data.py` 從帶個人欄位的資料切出公開層，`make_sample.py` 從公開資料切一份小範例 |
 | `scripts/` | 開發和 CI 用的：`lint.js` 對組好的程式跑 ESLint，`release_notes.py` 從 `CHANGELOG.md` 取出某一版的說明 |
 | `tests/unit/` | 單元測試（Python unittest） |
+| `tests/logic/` | 邏輯測試（Node 內建的 test runner） |
 | `tests/e2e/` | 端到端測試（Playwright） |
 | `data/sample/` | 範例資料 |
 | `docs/DATA.md` | 資料格式 |
@@ -140,10 +143,11 @@ There is no import tool yet: the data file is written by hand or by your own scr
 
 ```
 python3 -m unittest discover -s tests/unit    # unit tests, Python only
+npm run test:logic                       # how routes, reading-alongside clues and the lineage picture are worked out; Node only
 npm ci && npx playwright test            # end-to-end, local Chrome, no network
 ```
 
-Changes go through a feature branch and a pull request, and merge only when both checks are green. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Changes go through a feature branch and a pull request, and merge only when the checks are green. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 授權 License
 
