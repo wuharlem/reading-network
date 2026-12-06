@@ -28,9 +28,9 @@ jobs:
           mkdir -p _site
           cp docs/img/og.png _site/og.png
           if [ -n "$DATA_URL" ]; then
-            python3 -I src/build.py src/base.html _site "$MODE" "$DATA_URL"
+            python3 -I src/build.py _site "$MODE" "$DATA_URL"
           else
-            python3 -I src/build.py src/base.html _site "$MODE"
+            python3 -I src/build.py _site "$MODE"
             cp data/sample/data.json _site/data.json
           fi
       - uses: actions/upload-pages-artifact@v3

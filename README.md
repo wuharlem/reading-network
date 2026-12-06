@@ -24,7 +24,7 @@
 只需要 Python 3，沒有其他相依套件。
 
 ```
-python3 -I src/build.py src/base.html _site public
+python3 -I src/build.py _site public
 cp data/sample/data.json _site/
 python3 -m http.server -d _site 8000
 ```
@@ -34,7 +34,7 @@ python3 -m http.server -d _site 8000
 `build.py` 的參數：
 
 ```
-python3 -I src/build.py <base.html> <輸出資料夾> personal|public [資料網址]
+python3 -I src/build.py <輸出資料夾> personal|public [資料網址]
 ```
 
 - `public`：只有公開內容。
@@ -61,6 +61,7 @@ python3 -I src/build.py <base.html> <輸出資料夾> personal|public [資料網
 ```
 python3 -m unittest discover -s tests    # 單元測試：產生器、切公開層、範例資料格式（只需要 Python）
 npm ci && npx playwright test            # E2E：用本機的 Chrome 跑建好的頁面，不連外網
+npm run lint                             # 排版（Prettier）和 ESLint；npm run format 會自動排好
 ```
 
 - `tests/`：`build.py` 兩種模式與資料網址、`make_public_data.py` 會不會漏出個人欄位、`make_sample.py`、範例資料是否符合 [docs/DATA.md](docs/DATA.md)。
@@ -72,10 +73,17 @@ npm ci && npx playwright test            # E2E：用本機的 Chrome 跑建好�
 
 | 路徑 | 內容 |
 |---|---|
-| `src/base.html` | 頁面底稿（公開版的版面、樣式、作者頁、書頁、主題頁） |
-| `src/build.py` | 從底稿產生 `index.html`，`personal` 模式在這裡加上個人層 |
-| `src/maps.js`、`src/maps2.js` | 譜系時間軸與主題旭日圖 |
-| `src/paths.js` | 找路徑 |
+| `src/page.html` | 頁面的骨架：`<head>`、頁首頁尾，樣式和程式各留一個位置 |
+| `src/css/` | 樣式：`base.css` 版面，`personal.css` 導覽列和個人層，`maps.css`、`paths.css` |
+| `src/js/core.js` | 資料、名稱、語言這些大家共用的基本函式 |
+| `src/js/i18n.js`、`i18n-personal.js` | 所有介面文字，中英各一份，一行一個 |
+| `src/js/pages.js`、`tree.js` | 首頁、作者頁、書頁、主題頁、問題頁；作者頁的譜系圖 |
+| `src/js/maps.js`、`lanes.js`、`sunburst.js` | 地圖共用的部分、譜系時間軸、主題旭日圖 |
+| `src/js/paths.js`、`search.js` | 找路徑；搜尋框 |
+| `src/js/personal.js`、`public.js` | 個人層（我的書）；公開模式用來頂替它的空函式 |
+| `src/js/app.js` | 路由、語言切換、載入資料 |
+| `src/build.py` | 把上面這些照順序放進 `page.html`，產生一個 `index.html`；兩種模式只差在拿哪些檔 |
+| `tools/lint.js` | 對組好的程式跑 ESLint |
 | `tools/make_public_data.py` | 從帶個人欄位的資料切出公開層 |
 | `tools/make_sample.py` | 從公開資料切一份小範例 |
 | `tests/` | 單元測試（Python unittest） |
@@ -104,12 +112,12 @@ Code and data are separate. This repository holds the code and a small sample; t
 Python 3 is all you need.
 
 ```
-python3 -I src/build.py src/base.html _site public
+python3 -I src/build.py _site public
 cp data/sample/data.json _site/
 python3 -m http.server -d _site 8000
 ```
 
-Open http://localhost:8000. The arguments are `<base.html> <output folder> personal|public [data URL]`; without a data URL the page reads `data.json` beside it.
+Open http://localhost:8000. The arguments are `<output folder> personal|public [data URL]`; without a data URL the page reads `data.json` beside it.
 
 ### Use your own data
 

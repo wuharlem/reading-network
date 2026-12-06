@@ -1,6 +1,6 @@
 # 閱讀網絡 公開版：設計規格（DESIGN.md）
 
-> 這份是設計規範兼決定紀錄，從開發過程原樣搬來。文中的檔名對應到這個 repo：`閱讀網絡-頁面-產生.py` 是 `src/build.py`，`閱讀網絡-頁面底稿.html` 是 `src/base.html`，`閱讀網絡-公開版資料-產生.py` 是 `tools/make_public_data.py`。「私人版」指 `personal` 模式；文中提到存在 Claude artifact 資料庫的部分，在這個 repo 裡是存在瀏覽器的 localStorage。
+> 這份是設計規範兼決定紀錄，從開發過程原樣搬來。文中的檔名是當時的：`閱讀網絡-頁面-產生.py` 是 `src/build.py`；`閱讀網絡-頁面底稿.html`（一度叫 `src/base.html`）和 `maps.js`、`maps2.js`、`paths.js` 後來拆成 `src/page.html`、`src/css/`、`src/js/`，見第 20 節；`閱讀網絡-公開版資料-產生.py` 是 `tools/make_public_data.py`。「私人版」指 `personal` 模式；文中提到存在 Claude artifact 資料庫的部分，在這個 repo 裡是存在瀏覽器的 localStorage。
 
 
 2026-12-05 定稿。作者 從三個樣張裡選了「B 雜誌」。之後改公開版的畫面一律照這份做：只用這裡定義的顏色、字體、間距，不臨時發明新值；要加新值先改這份。
@@ -169,3 +169,15 @@
 - `maps.js` 只剩兩張地圖共用的部分（網址對照、地圖頁的外框、作者之間的影響線），畫圖都在 `maps2.js`。
 - 頁首的搜尋和地圖裡的搜尋共用同一個元件（`base.html` 的 `combobox`），鍵盤操作和無障礙屬性只寫一次。
 - 沒有地方讀的介面文字刪掉了；`tests/test_build.py` 會檢查中英文的字是不是對得上、有沒有沒人用的字。
+
+## 20. 產生器不再改寫頁面（2026-12-06）
+
+原本 `build.py` 是拿一份底稿，用三十次「找到這段字、換成那段字」把樣式、介面文字、個人層和地圖塞進去，CSS 和 JS 都寫在 Python 字串裡。現在：
+
+- `src/page.html` 是骨架，樣式和程式各留一個位置；`src/css/` 四個檔、`src/js/` 十三個檔是真的 CSS 和 JS，編輯器能上色、能檢查。
+- `build.py` 只做一件事：照固定順序把檔案接起來，前面加一行設定（`PRIVATE`、`DATA_URL`、`REPO`、`DATA_REPO`）。兩種模式只差在拿 `personal.js` 加 `i18n-personal.js`，還是拿 `public.js`。
+- 公開模式沒有個人層：`public.js` 提供同名的空函式（`marks()` 回傳空字串等），其他檔不用分兩套寫。公開頁裡也不再帶個人層的介面文字。
+- 程式用 Prettier 排版（一行最多 120 字），ESLint 檢查接好之後的整份程式，CI 會擋。
+- 畫面沒有變：拆之前和拆之後，用同一份資料比對 67 個網址、兩種模式、兩種語言共 272 個頁面的 DOM，完全一致。
+- 建置指令少一個參數：`python3 -I src/build.py <輸出資料夾> personal|public [資料網址]`。
+

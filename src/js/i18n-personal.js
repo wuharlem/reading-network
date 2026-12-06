@@ -3,7 +3,7 @@ Object.assign(T.zh, {
   mine: "我的書",
   sunHint: "內圈是問題，外圈是主題。外緣的黑邊是你讀過的比例。點一塊進去看裡面的書。",
   sunHint2: "黑色是你讀過的書，紅色是在讀。點一本書看它是誰；同一本書出現在幾個主題時，滑過會一起亮。",
-  sunCount: (n,k)=>n+" 本書 · 你讀過 "+k+" 本",
+  sunCount: (n, k) => n + " 本書 · 你讀過 " + k + " 本",
   pick: "Claude 推薦",
   myRead: "我的閱讀",
   status: "狀態",
@@ -15,8 +15,6 @@ Object.assign(T.zh, {
   load: "我的負擔",
   diff: "書的難度",
   rec: "建議閱讀語言",
-  est: "（估）",
-  yours: "（你改的）",
   recent: "最近讀完",
   translated: "譯作",
   form: "形式",
@@ -30,9 +28,11 @@ Object.assign(T.zh, {
 });
 Object.assign(T.en, {
   mine: "My books",
-  sunHint: "Inner ring: questions. Outer ring: themes. The black edge is the share you have read. Click a wedge to see its books.",
-  sunHint2: "Black is what you have read, red what you are reading. Click a book to see what it is; a book under several themes lights up together on hover.",
-  sunCount: (n,k)=>n+" books · "+k+" read",
+  sunHint:
+    "Inner ring: questions. Outer ring: themes. The black edge is the share you have read. Click a wedge to see its books.",
+  sunHint2:
+    "Black is what you have read, red what you are reading. Click a book to see what it is; a book under several themes lights up together on hover.",
+  sunCount: (n, k) => n + " books · " + k + " read",
   pick: "Claude's pick",
   myRead: "My reading",
   status: "Status",
@@ -44,16 +44,17 @@ Object.assign(T.en, {
   load: "What it costs me",
   diff: "Difficulty",
   rec: "Suggested language",
-  est: " (est.)",
-  yours: " (yours)",
   recent: "Recently finished",
   translated: "Translations",
   form: "Form",
   avg: "Average rating",
   noneHere: "No books here yet.",
   before: "Before reading",
-  editHint: "A solid box is your own choice, a dashed one is Claude's estimate. Click to make it yours; click the same box again to clear it.",
-  localOnly: "Reading status and ratings are kept in this browser only; they are lost if you switch browsers or clear site data.",
-  localNote: "Not connected to cloud storage: reading status and ratings cannot be read for now, and changes stay in this browser.",
+  editHint:
+    "A solid box is your own choice, a dashed one is Claude's estimate. Click to make it yours; click the same box again to clear it.",
+  localOnly:
+    "Reading status and ratings are kept in this browser only; they are lost if you switch browsers or clear site data.",
+  localNote:
+    "Not connected to cloud storage: reading status and ratings cannot be read for now, and changes stay in this browser.",
   saveFail: "That change was not saved. Please try again.",
 });

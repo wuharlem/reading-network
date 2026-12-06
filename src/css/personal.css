@@ -1,22 +1,98 @@
 /* the navigation row, and the personal layer: marks on books, the shelves, the choices on a book page (DESIGN.md section 10).
    Both modes load this file, because the navigation and the chips are shared. */
-.nav{display:flex;gap:18px;font-family:var(--mono);font-size:12px;letter-spacing:.08em}
-.nav a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
-.nav a[aria-current="page"]{border-bottom-color:var(--accent)}
-.mark{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--ink-soft);white-space:nowrap}
-.mark.on{color:var(--accent)}
-.mark.pick{border:1px dashed var(--muted);padding:1px 7px;color:var(--ink-soft)}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{min-height:36px;padding:4px 14px;font-size:14px}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-dd input{width:11em;max-width:100%;border-bottom:1px solid var(--muted);padding:4px 2px}
-dd .why{display:block;font-size:14px;color:var(--ink-soft);max-width:40em}
-.est{color:var(--muted)}
-a.chip[aria-current="page"]{background:var(--ink);color:var(--bg)}
-a.chip .count{color:inherit;margin-left:6px}
-.col{display:flex;flex-direction:column;gap:var(--s1);min-width:0}
-#store-note{max-width:1040px;margin:var(--s2) auto 0;padding:0 20px}
-.ovrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:3px 0}
-.ovrow .cap{width:3.5em}
-.ovrow .seg button{min-height:32px;padding:2px 12px}
-.seg button.soft{border-style:dashed;color:var(--ink-soft)}
+.nav {
+  display: flex;
+  gap: 18px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.nav a {
+  text-decoration: none;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+}
+.nav a[aria-current="page"] {
+  border-bottom-color: var(--accent);
+}
+.mark {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.mark.on {
+  color: var(--accent);
+}
+.mark.pick {
+  border: 1px dashed var(--muted);
+  padding: 1px 7px;
+  color: var(--ink-soft);
+}
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.seg button {
+  min-height: 36px;
+  padding: 4px 14px;
+  font-size: 14px;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+dd input {
+  width: 11em;
+  max-width: 100%;
+  border-bottom: 1px solid var(--muted);
+  padding: 4px 2px;
+}
+dd .why {
+  display: block;
+  font-size: 14px;
+  color: var(--ink-soft);
+  max-width: 40em;
+}
+.est {
+  color: var(--muted);
+}
+a.chip[aria-current="page"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+a.chip .count {
+  color: inherit;
+  margin-left: 6px;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+#store-note {
+  max-width: 1040px;
+  margin: var(--s2) auto 0;
+  padding: 0 20px;
+}
+.ovrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 3px 0;
+}
+.ovrow .cap {
+  width: 3.5em;
+}
+.ovrow .seg button {
+  min-height: 32px;
+  padding: 2px 12px;
+}
+.seg button.soft {
+  border-style: dashed;
+  color: var(--ink-soft);
+}

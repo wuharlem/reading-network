@@ -1,19 +1,27 @@
+import os
 import re
 import unittest
-from helpers import build
+from helpers import SRC, build
 
-# interface words whose key is put together in the code (t(MAPT[kind]+"Sub")), so the key never appears whole
+JS = os.path.join(SRC, 'js')
+# interface words whose key is put together in the code (t(MAPT[kind] + "Sub")), so the key never appears whole
 BUILT_KEYS = {'mapLanesSub', 'mapSunSub'}
-# words only the personal layer reads; the public page carries them unused until the builder is split up
-PERSONAL_ONLY = {'mine', 'pick', 'myRead', 'status', 'rating', 'fin', 'readLang', 'translator', 'series', 'load', 'diff', 'rec', 'est',
-                 'yours', 'recent', 'translated', 'form', 'avg', 'noneHere', 'before', 'editHint', 'localOnly', 'localNote', 'saveFail'}
+PERSONAL_FILES = {'i18n-personal.js', 'personal.js'}
 
 
-def words(html):
-    """The keys of the Chinese and English interface words in a built page, and the page without those two tables."""
-    a, b, c = html.index(' zh:{brand'), html.index(' en:{brand'), html.index('const HOW=')
-    keys = lambda block: re.findall(r'(?:(?<=[,{])|(?<=\n  )|(?<=\n ))([A-Za-z][A-Za-z0-9]*):(?=["\'(]|[a-z]\w*=>)', block)
-    return keys(html[a:b]), keys(html[b:c]), html[:a] + html[c:]
+def source(name):
+    with open(os.path.join(JS, name), encoding='utf-8') as f:
+        return f.read()
+
+
+def words(name, lang):
+    """The keys of one language's interface words in i18n.js or i18n-personal.js, in the order they are written."""
+    text = source(name)
+    start = '  %s: {\n' % lang if name == 'i18n.js' else 'Object.assign(T.%s, {\n' % lang
+    indent = '    ' if name == 'i18n.js' else '  '
+    block = text[text.index(start) + len(start):]
+    block = block[:block.index('\n' + indent[2:] + '}')]
+    return re.findall(r'^%s([A-Za-z][A-Za-z0-9]*):' % indent, block, re.M)
 
 
 class BuildTest(unittest.TestCase):
@@ -22,7 +30,8 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertTrue(html.startswith('<!DOCTYPE html>'))
         self.assertIn('</html>', html)
-        self.assertIn('fetch("data.json"', html)
+        self.assertIn('DATA_URL="data.json"', html)
+        self.assertIn('PRIVATE=false', html)
 
     def test_public_has_maps_and_path_finder(self):
         _, html = build('public')
@@ -31,13 +40,13 @@ class BuildTest(unittest.TestCase):
 
     def test_public_has_no_personal_layer(self):
         _, html = build('public')
-        for needle in ('my-rating', 'reading-network-overlay-v1', 'bootState(){', 'function myBook'):
+        for needle in ('my-rating', 'reading-network-overlay-v1', 'function bootState', 'function myBook', 'PRIVATE=true'):
             self.assertNotIn(needle, html)
 
     def test_personal_adds_the_personal_layer(self):
         p, html = build('personal')
         self.assertEqual(p.returncode, 0, p.stderr)
-        for needle in ('my-rating', 'function myBook', 'localStorage', 'localOnly'):
+        for needle in ('my-rating', 'function myBook', 'localStorage', 'localOnly', 'PRIVATE=true'):
             self.assertIn(needle, html)
 
     def test_private_is_an_alias_of_personal(self):
@@ -48,12 +57,12 @@ class BuildTest(unittest.TestCase):
     def test_data_url_is_written_into_the_page(self):
         url = 'https://example.org/my/data.json'
         _, html = build('public', url)
-        self.assertIn('fetch("%s"' % url, html)
-        self.assertNotIn('fetch("data.json"', html)
+        self.assertIn('DATA_URL="%s"' % url, html)
+        self.assertNotIn('DATA_URL="data.json"', html)
 
     def test_data_url_is_escaped(self):
         _, html = build('public', 'https://example.org/a"b.json')
-        self.assertIn(r'fetch("https://example.org/a\"b.json"', html)
+        self.assertIn(r'DATA_URL="https://example.org/a\"b.json"', html)
 
     def test_page_describes_itself_for_tabs_and_share_previews(self):
         _, html = build('public')
@@ -73,11 +82,11 @@ class BuildTest(unittest.TestCase):
 
     def test_footer_points_to_the_original_repositories_by_default(self):
         _, html = build('public')
-        self.assertIn('const REPO="https://github.com/wuharlem/reading-network", DATA_REPO="https://github.com/wuharlem/reading-network-data";', html)
+        self.assertIn('REPO="https://github.com/wuharlem/reading-network", DATA_REPO="https://github.com/wuharlem/reading-network-data";', html)
 
     def test_footer_repositories_follow_the_environment(self):
         _, html = build('public', env={'SITE_REPO': 'someone/books', 'DATA_REPO': 'someone/books-data'})
-        self.assertIn('const REPO="https://github.com/someone/books", DATA_REPO="https://github.com/someone/books-data";', html)
+        self.assertIn('REPO="https://github.com/someone/books", DATA_REPO="https://github.com/someone/books-data";', html)
         self.assertNotIn('github.com/wuharlem', html)
 
     def test_bad_site_settings_fail(self):
@@ -92,15 +101,33 @@ class BuildTest(unittest.TestCase):
             for needle in ('groupOfBook', 'groupOfAuthor', 'nearBooks', 'mhull', 'map-all', 'drawSearch', 'graph.html'):
                 self.assertNotIn(needle, html, mode)
 
-    def test_interface_words_match_in_both_languages_and_are_all_used(self):
-        for mode in ('public', 'personal'):
-            _, html = build(mode)
-            zh, en, rest = words(html)
-            self.assertEqual(set(zh), set(en), mode)
-            self.assertEqual(len(zh), len(set(zh)), 'a word is defined twice in ' + mode)
-            known = BUILT_KEYS | (PERSONAL_ONLY if mode == 'public' else set())
-            unused = [k for k in zh if '"%s"' % k not in rest and k not in known]
-            self.assertEqual(unused, [], 'words nothing reads in the %s page' % mode)
+    def test_interface_words_match_in_both_languages(self):
+        for name in ('i18n.js', 'i18n-personal.js'):
+            zh, en = words(name, 'zh'), words(name, 'en')
+            self.assertGreater(len(zh), 10, name)
+            self.assertEqual(zh, en, name)
+            self.assertEqual(len(zh), len(set(zh)), 'a word is written twice in ' + name)
+
+    def test_every_interface_word_is_used(self):
+        files = [f for f in os.listdir(JS) if not f.startswith('i18n')]
+        shared = ''.join(source(f) for f in files if f not in PERSONAL_FILES)
+        everything = ''.join(source(f) for f in files)
+        for name, code in (('i18n.js', shared), ('i18n-personal.js', everything)):
+            unused = [k for k in words(name, 'zh') if '"%s"' % k not in code and k not in BUILT_KEYS]
+            self.assertEqual(unused, [], 'words nothing reads, in ' + name)
+
+    def test_public_page_carries_no_personal_words(self):
+        _, html = build('public')
+        for needle in ('我的閱讀', 'My reading', 'Claude 推薦', 'saveFail'):
+            self.assertNotIn(needle, html)
+
+    def test_every_source_file_is_in_the_page(self):
+        _, html = build('personal')
+        for f in os.listdir(JS):
+            if f != 'public.js':
+                self.assertIn('/* ===== %s ===== */' % f, html)
+        self.assertIn('/* ===== public.js ===== */', build('public')[1])
+        self.assertNotIn('{{', html)
 
     def test_unknown_mode_fails(self):
         p, html = build('everything')

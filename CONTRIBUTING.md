@@ -3,7 +3,7 @@
 ## 規則 Rules
 
 1. **不直接推到 `main`**。每次修改都開一個 feature branch，再發 pull request。
-2. **CI 全部通過才能合併**。`Tests` workflow 的 `unit` 和 `e2e` 兩個檢查有一個是紅的就不合併，先修好。不可以為了讓它變綠而跳過或刪掉測試。
+2. **CI 全部通過才能合併**。`Tests` workflow 的 `unit` 和 `e2e` 兩個檢查（`e2e` 裡面會先跑排版和 ESLint）有一個是紅的就不合併，先修好。不可以為了讓它變綠而跳過或刪掉測試。
 3. **改程式要一起改測試**。新功能加測試，修 bug 先加一個會失敗的測試。
 4. **不放個人資料**。閱讀狀態、評分、筆記、私人的 `data.json` 都不屬於這個 repo；`data/sample/` 只放公開層的資料。
 
@@ -15,6 +15,7 @@ Never push to `main`: open a feature branch and a pull request, and merge only w
 git checkout -b fix-something
 # 修改
 python3 -m unittest discover -s tests     # 單元測試
+npm run format && npm run lint            # 排版和 ESLint
 npm ci && npx playwright test             # E2E（用本機的 Chrome，不連外網）
 git commit -am "Fix ..." && git push -u origin fix-something
 # 到 GitHub 開 pull request，等檢查通過再合併
@@ -24,9 +25,13 @@ git commit -am "Fix ..." && git push -u origin fix-something
 
 ## 改哪裡 Where things live
 
-- 版面、樣式、作者頁、書頁、主題頁：`src/base.html`
-- 個人層（我的書）和組裝：`src/build.py`
-- 地圖：`src/maps.js`、`src/maps2.js`；找路徑：`src/paths.js`
+- 頁面骨架：`src/page.html`；樣式：`src/css/`
+- 作者頁、書頁、主題頁：`src/js/pages.js`；作者頁的譜系圖：`src/js/tree.js`
+- 介面文字：`src/js/i18n.js`（個人層的在 `i18n-personal.js`）。中英文要一起加，鍵的順序一樣；沒有地方用到的字測試會擋。
+- 個人層（我的書）：`src/js/personal.js`。公開模式不載入它，改載入 `public.js` 裡同名的空函式，所以其他檔可以直接呼叫 `marks()`、`stOf()`；只有個人模式才該出現的東西用 `PRIVATE` 判斷。
+- 地圖：`src/js/maps.js`（共用）、`lanes.js`、`sunburst.js`；找路徑：`src/js/paths.js`；搜尋框：`src/js/search.js`
+- 組裝：`src/build.py`。它只把檔案照順序接起來，不改寫內容。加新的 JS 檔要記得寫進它的清單。
+- 這些 JS 檔會被接成同一個函式，所以彼此看得到對方的名字，不用 import。ESLint 檢查的是接好之後的程式（`tools/lint.js`），報錯時會指回原本的檔案和行號。
 - 視覺上的修改先看 [docs/DESIGN.md](docs/DESIGN.md)，只用裡面定義的顏色、字體、間距。
 - 資料格式變了，[docs/DATA.md](docs/DATA.md)、`tools/make_public_data.py`、`tests/test_data.py` 和資料 repo 的 `scripts/validate.py` 要一起改。
 

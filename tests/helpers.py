@@ -2,7 +2,7 @@ import json, os, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(ROOT, 'src', 'build.py')
-BASE = os.path.join(ROOT, 'src', 'base.html')
+SRC = os.path.join(ROOT, 'src')
 SAMPLE = os.path.join(ROOT, 'data', 'sample', 'data.json')
 
 
@@ -15,7 +15,7 @@ def run(script, *args, env=None):
 
 def build(mode, *extra, env=None):
     out = tempfile.mkdtemp()
-    p = run(BUILD, BASE, out, mode, *extra, env=env)
+    p = run(BUILD, out, mode, *extra, env=env)
     page = os.path.join(out, 'index.html')
     if not os.path.exists(page):
         return p, None
