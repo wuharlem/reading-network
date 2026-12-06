@@ -60,10 +60,12 @@ def site_meta():
 
 def script(personal, data_url):
     """The page's whole script: the settings, then the source files, inside one function so nothing leaks into the window."""
+    # "<" is written as \u003c, so that no value can open or close a tag or a comment inside the script element
+    value = lambda v: json.dumps(v).replace('<', '\\u003c')
     settings = 'const PRIVATE=%s, DATA_URL=%s, REPO=%s, DATA_REPO=%s;\n' % (
-        'true' if personal else 'false', json.dumps(data_url),
-        json.dumps(repo_url('SITE_REPO', 'wuharlem/reading-network')),
-        json.dumps(repo_url('DATA_REPO', 'wuharlem/reading-network-data')))
+        'true' if personal else 'false', value(data_url),
+        value(repo_url('SITE_REPO', 'wuharlem/reading-network')),
+        value(repo_url('DATA_REPO', 'wuharlem/reading-network-data')))
     files = JS_START + (JS_PERSONAL if personal else JS_PUBLIC) + JS_REST
     body = ''.join('/* ===== %s ===== */\n%s' % (name, read('js', name)) for name in files)
     text = '(function(){\n"use strict";\n' + settings + body + '})();\n'

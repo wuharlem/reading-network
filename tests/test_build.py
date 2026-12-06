@@ -1,7 +1,10 @@
+import json
 import os
 import re
+import shutil
+import tempfile
 import unittest
-from helpers import SRC, build
+from helpers import SRC, build, run
 
 JS = os.path.join(SRC, 'js')
 # interface words read through a variable, with the expression that reads them; every other word must appear inside a t(...) call
@@ -118,7 +121,7 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(len(zh), len(set(zh)), 'a word is written twice in ' + name)
 
     def test_every_interface_word_is_used(self):
-        files = [f for f in os.listdir(JS) if f.endswith('.js') and not f.startswith('i18n')]
+        files = [f for f in os.listdir(JS) if f.endswith('.js') and not f.startswith('i18n')]  # .DS_Store and the like are not sources
         shared = ''.join(source(f) for f in files if f not in PERSONAL_FILES)
         everything = ''.join(source(f) for f in files)
         # t("key"), or "key" as one of the choices inside a t(...) call
@@ -129,7 +132,9 @@ class BuildTest(unittest.TestCase):
         known = set(words('i18n.js', 'zh')) | set(words('i18n-personal.js', 'zh'))
         for key in READ_THROUGH_A_VARIABLE:
             self.assertIn(key, known, 'listed as read through a variable, but there is no such word')
-            if not key.endswith('Sub'):
+            if key.endswith('Sub'):
+                self.assertIn('t(MAPT[kind] + "Sub")', everything, 'nothing reads the map subtitles any more')
+            else:
                 self.assertIn('"%s"' % key, everything, 'listed as read through a variable, but the code never names it')
 
     def test_public_page_carries_no_personal_words(self):
@@ -145,33 +150,37 @@ class BuildTest(unittest.TestCase):
         self.assertIn('/* ===== public.js ===== */', build('public')[1])
         self.assertNotIn('{{', html)
 
+    def copy_of_src(self):
+        """A copy of src/ to change freely: build.py reads the files beside itself, so the copy builds from the copy."""
+        folder = os.path.join(tempfile.mkdtemp(), 'src')
+        shutil.copytree(SRC, folder)
+        self.addCleanup(shutil.rmtree, os.path.dirname(folder))
+        return folder
+
     def test_a_source_file_nobody_listed_stops_the_build(self):
-        for folder in ('css', 'js'):
-            stray = os.path.join(SRC, folder, 'zz-not-listed.' + folder)
-            with open(stray, 'w') as f:
+        for kind in ('css', 'js'):
+            src = self.copy_of_src()
+            with open(os.path.join(src, kind, 'zz-not-listed.' + kind), 'w') as f:
                 f.write('')
-            try:
-                p, html = build('public')
-            finally:
-                os.remove(stray)
-            self.assertNotEqual(p.returncode, 0, folder)
+            p = run(os.path.join(src, 'build.py'), tempfile.mkdtemp(), 'public')
+            self.assertNotEqual(p.returncode, 0, kind)
             self.assertIn('zz-not-listed', p.stderr)
 
     def test_other_files_in_the_source_folders_are_ignored(self):
-        stray = os.path.join(SRC, 'js', '.DS_Store')
-        with open(stray, 'wb') as f:
+        src = self.copy_of_src()
+        with open(os.path.join(src, 'js', '.DS_Store'), 'wb') as f:
             f.write(b'\x00\xff')
-        try:
-            p, _ = build('public')
-            self.test_every_interface_word_is_used()
-        finally:
-            os.remove(stray)
+        p = run(os.path.join(src, 'build.py'), tempfile.mkdtemp(), 'public')
         self.assertEqual(p.returncode, 0, p.stderr)
 
-    def test_a_data_url_cannot_end_the_script(self):
-        p, html = build('public', 'https://example.org/</script>d.json')
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIsNone(html)
+    def test_a_data_url_cannot_end_or_swallow_the_script(self):
+        for url in ('https://example.org/</script>d.json', 'https://example.org/<!--<script>d.json'):
+            p, html = build('public', url)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            script = html[html.rindex('<script>') + 8:html.rindex('</script>')]
+            self.assertNotIn('</script', script)
+            self.assertNotIn('<!--', script)
+            self.assertIn(json.dumps(url).replace('<', '\\u003c'), script)
 
     def test_unknown_mode_fails(self):
         p, html = build('everything')

@@ -313,6 +313,19 @@ function useLocal(why) {
   first = true;
   render();
 }
+/* a state collection as one string, the same whatever order the entries and their fields arrive in */
+function stateKey(m) {
+  return JSON.stringify(
+    [...m]
+      .sort((x, y) => (x[0] < y[0] ? -1 : 1))
+      .map(([id, o]) => [
+        id,
+        Object.keys(o)
+          .sort()
+          .map((k) => [k, o[k]]),
+      ]),
+  );
+}
 async function bootState() {
   const c = window.claude;
   db = c && c.use ? await c.use("db").catch(() => null) : null;
@@ -325,7 +338,12 @@ async function bootState() {
     (snap) => {
       clearTimeout(timer);
       note("");
-      ST = new Map(snap.docs.map((d) => [d.id, d.data()]));
+      const next = new Map(snap.docs.map((d) => [d.id, d.data()])),
+        same = stateKey(next) === stateKey(ST);
+      ST = next;
+      /* the database echoes every save back. When it only repeats what the page already shows there is nothing to draw,
+         and drawing anyway would replace a button in the middle of a click on it */
+      if (same) return;
       const a = document.activeElement;
       if (a && a.tagName === "INPUT" && $("main").contains(a))
         return; /* do not rebuild the page under a field being typed in */
