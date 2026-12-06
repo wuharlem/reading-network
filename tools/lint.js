@@ -15,6 +15,7 @@ const root = path.join(__dirname, "..");
     const out = fs.mkdtempSync(path.join(os.tmpdir(), "rn-lint-"));
     execFileSync("python3", ["-I", path.join(root, "src", "build.py"), out, mode]);
     const page = fs.readFileSync(path.join(out, "index.html"), "utf8");
+    fs.rmSync(out, { recursive: true, force: true });
     const script = page.slice(page.lastIndexOf("<script>") + 8, page.lastIndexOf("</script>"));
     // each file starts with a "===== name =====" line, which is how a line of the joined script is traced back to its file
     const lines = script.split("\n");

@@ -15,8 +15,9 @@ Never push to `main`: open a feature branch and a pull request, and merge only w
 git checkout -b fix-something
 # 修改
 python3 -m unittest discover -s tests     # 單元測試
+npm ci                                    # 第一次要裝 Prettier、ESLint、Playwright
 npm run format && npm run lint            # 排版和 ESLint
-npm ci && npx playwright test             # E2E（用本機的 Chrome，不連外網）
+npx playwright test                       # E2E（用本機的 Chrome，不連外網）
 git commit -am "Fix ..." && git push -u origin fix-something
 # 到 GitHub 開 pull request，等檢查通過再合併
 ```
@@ -29,6 +30,7 @@ git commit -am "Fix ..." && git push -u origin fix-something
 - 作者頁、書頁、主題頁：`src/js/pages.js`；作者頁的譜系圖：`src/js/tree.js`
 - 介面文字：`src/js/i18n.js`（個人層的在 `i18n-personal.js`）。中英文要一起加，鍵的順序一樣；沒有地方用到的字測試會擋。
 - 個人層（我的書）：`src/js/personal.js`。公開模式不載入它，改載入 `public.js` 裡同名的空函式，所以其他檔可以直接呼叫 `marks()`、`stOf()`；只有個人模式才該出現的東西用 `PRIVATE` 判斷。
+- 放進頁面的字一律過 `esc()`，包含使用者自己打的字和資料裡的字。
 - 地圖：`src/js/maps.js`（共用）、`lanes.js`、`sunburst.js`；找路徑：`src/js/paths.js`；搜尋框：`src/js/search.js`
 - 組裝：`src/build.py`。它只把檔案照順序接起來，不改寫內容。加新的 JS 檔要記得寫進它的清單。
 - 這些 JS 檔會被接成同一個函式，所以彼此看得到對方的名字，不用 import。ESLint 檢查的是接好之後的程式（`tools/lint.js`），報錯時會指回原本的檔案和行號。

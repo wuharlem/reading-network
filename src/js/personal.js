@@ -240,7 +240,9 @@ function saveLocal() {
   } catch (e) {}
 }
 /* empty values are not stored, and an entry left with nothing is removed */
-async function save(id, patch) {
+/* quiet: store the change without drawing the page again. A field that was typed in is saved when focus leaves it, which is
+   often a click on something else on the page; drawing the page again at that moment would replace the thing being clicked. */
+async function save(id, patch, quiet) {
   const o = Object.assign({}, ST.get(id) || {}, patch);
   for (const k of Object.keys(o)) if (o[k] === undefined || o[k] === null || o[k] === "" || o[k] === false) delete o[k];
   if (o.status === "待讀") delete o.status;
@@ -248,8 +250,10 @@ async function save(id, patch) {
   const has = Object.keys(o).length > 0;
   if (has) ST.set(id, o);
   else ST.delete(id);
-  first = true;
-  render();
+  if (!quiet) {
+    first = true;
+    render();
+  }
   if (db) {
     try {
       const ref = db.collection("state").doc(id);
@@ -262,7 +266,7 @@ async function save(id, patch) {
   } else saveLocal();
 }
 function curBook() {
-  const n = N.get(decodeURIComponent((location.hash || "").slice(1)));
+  const n = N.get(hashId());
   return n && n.type === "book" ? n : null;
 }
 $("main").addEventListener("click", (ev) => {
@@ -287,14 +291,14 @@ $("main").addEventListener("change", (ev) => {
   const n = curBook();
   if (!n) return;
   if (ev.target.id === "my-rating") {
-    const v = Number(ev.target.value);
-    save(n.id, {
-      rating: ev.target.value === "" ? "" : v >= 1 && v <= 5 ? Math.round(v * 2) / 2 : stOf(n).rating || "",
-    });
+    const v = Number(ev.target.value),
+      rating = ev.target.value === "" ? "" : v >= 1 && v <= 5 ? Math.round(v * 2) / 2 : stOf(n).rating || "";
+    ev.target.value = rating;
+    save(n.id, { rating }, true);
   }
   if (ev.target.id === "my-fin") {
     const v = ev.target.value.trim();
-    if (v === "" || /^\d{4}(-\d{2}(-\d{2})?)?$/.test(v)) save(n.id, { finished: v });
+    if (v === "" || /^\d{4}(-\d{2}(-\d{2})?)?$/.test(v)) save(n.id, { finished: v }, true);
     else ev.target.value = stOf(n).finished || "";
   }
 });
@@ -309,6 +313,19 @@ function useLocal(why) {
   first = true;
   render();
 }
+/* a state collection as one string, the same whatever order the entries and their fields arrive in */
+function stateKey(m) {
+  return JSON.stringify(
+    [...m]
+      .sort((x, y) => (x[0] < y[0] ? -1 : 1))
+      .map(([id, o]) => [
+        id,
+        Object.keys(o)
+          .sort()
+          .map((k) => [k, o[k]]),
+      ]),
+  );
+}
 async function bootState() {
   const c = window.claude;
   db = c && c.use ? await c.use("db").catch(() => null) : null;
@@ -321,7 +338,12 @@ async function bootState() {
     (snap) => {
       clearTimeout(timer);
       note("");
-      ST = new Map(snap.docs.map((d) => [d.id, d.data()]));
+      const next = new Map(snap.docs.map((d) => [d.id, d.data()])),
+        same = stateKey(next) === stateKey(ST);
+      ST = next;
+      /* the database echoes every save back. When it only repeats what the page already shows there is nothing to draw,
+         and drawing anyway would replace a button in the middle of a click on it */
+      if (same) return;
       const a = document.activeElement;
       if (a && a.tagName === "INPUT" && $("main").contains(a))
         return; /* do not rebuild the page under a field being typed in */

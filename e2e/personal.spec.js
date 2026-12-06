@@ -43,6 +43,16 @@ test.describe('personal page', () => {
     await expect(page.locator('#my-rating')).toHaveValue('4.5');
   });
 
+  test('a click right after typing a rating is not lost', async ({ page, site }) => {
+    await site.open('b-1984');
+    await page.locator('#my-rating').fill('4');
+    await page.locator('button[data-st="讀完"]').click();
+    await expect(page.locator('button[data-st="讀完"]')).toHaveAttribute('aria-pressed', 'true');
+    const entry = (await stored(page)).state[0][1];
+    expect(entry.rating).toBe(4);
+    expect(entry.status).toBe('讀完');
+  });
+
   test('finished date appears only for finished books and must be a date', async ({ page, site }) => {
     await site.open('b-1984');
     await expect(page.locator('#my-fin')).toHaveCount(0);
@@ -89,5 +99,61 @@ test.describe('personal page', () => {
     await expect(page.locator('h1')).toHaveText(node('a-kafka').label);
     await site.open('map-lanes');
     await expect(page.locator('.map svg .mnode.item').first()).toBeVisible();
+  });
+});
+
+test.describe('personal page with the cloud database', () => {
+  test.use({ mode: 'personal', cloud: 'ok' });
+  const inCloud = page => page.evaluate(() => Object.fromEntries(window.__cloud));
+
+  test('state goes to the database, not to this browser', async ({ page, site }) => {
+    await site.open('b-1984');
+    await expect(page.locator('#store-note')).toBeHidden();
+    await page.locator('button[data-st="在讀"]').click();
+    await expect(page.locator('button[data-st="在讀"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(await inCloud(page)).toEqual({ 'b-1984': { status: '在讀' } });
+    expect(await stored(page)).toBeNull();
+  });
+
+  test('going back to unread removes the entry from the database', async ({ page, site }) => {
+    await site.open('b-1984');
+    await page.locator('button[data-st="在讀"]').click();
+    await page.locator('button[data-st="待讀"]').click();
+    await expect(page.locator('button[data-st="待讀"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(await inCloud(page)).toEqual({});
+  });
+
+  test('a click right after typing a rating is not lost when the database echoes the save', async ({ page, site }) => {
+    await site.open('b-1984');
+    await page.locator('#my-rating').fill('4');
+    await page.locator('button[data-st="讀完"]').click();
+    await expect(page.locator('button[data-st="讀完"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(await inCloud(page)).toEqual({ 'b-1984': { rating: 4, status: '讀完' } });
+  });
+
+  test('a change made elsewhere shows up without a reload', async ({ page, site }) => {
+    await site.open('b-1984');
+    await page.evaluate(() => window.claude.use().then(db => db.collection('state').doc('b-1984').set({ status: '擱置', rating: 3 })));
+    await expect(page.locator('button[data-st="擱置"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#my-rating')).toHaveValue('3');
+  });
+});
+
+test.describe('personal page when the database refuses a write', () => {
+  test.use({ mode: 'personal', cloud: 'fails' });
+  test('says the change was not saved', async ({ page, site }) => {
+    await site.open('b-1984');
+    await page.locator('button[data-st="在讀"]').click();
+    await expect(page.locator('#store-note')).toContainText('沒有存進去');
+  });
+});
+
+test.describe('personal page when the database cannot be reached', () => {
+  test.use({ mode: 'personal', cloud: 'unreachable' });
+  test('warns and keeps changes in this browser', async ({ page, site }) => {
+    await site.open('b-1984');
+    await expect(page.locator('#store-note')).toContainText('沒有連上雲端儲存');
+    await page.locator('button[data-st="在讀"]').click();
+    expect((await stored(page)).state).toEqual([['b-1984', { status: '在讀' }]]);
   });
 });

@@ -1,11 +1,23 @@
+import json
 import os
 import re
+import shutil
+import tempfile
 import unittest
-from helpers import SRC, build
+from helpers import SRC, build, run
 
 JS = os.path.join(SRC, 'js')
-# interface words whose key is put together in the code (t(MAPT[kind] + "Sub")), so the key never appears whole
-BUILT_KEYS = {'mapLanesSub', 'mapSunSub'}
+# interface words read through a variable, with the expression that reads them; every other word must appear inside a t(...) call
+READ_THROUGH_A_VARIABLE = {
+    'author': 't(n.type)', 'book': 't(n.type)', 'theme': 't(n.type)', 'motif': 't(n.type)',
+    'influence': 't(e.type)', 'cite': 't(e.type)', 'mention': 't(e.type)',
+    'sA': 't(x[1]) on the start page', 'sB': 't(x[1]) on the start page', 'sL': 't(x[1]) on the start page',
+    'mapLanes': 't(MAPT[kind])', 'mapSun': 't(MAPT[kind])', 'mapLanesSub': 't(MAPT[kind] + "Sub")', 'mapSunSub': 't(MAPT[kind] + "Sub")',
+    'localOnly': 'useLocal("localOnly") then t(why)',
+    'relWrote': 'rel()', 'relWrittenBy': 'rel()', 'relShaped': 'rel()', 'relShapedBy': 'rel()', 'relCites': 'rel()',
+    'relCitedBy': 'rel()', 'relMentions': 'rel()', 'relMentionedIn': 'rel()', 'relTheme': 'rel()', 'relThemeOf': 'rel()',
+    'relMotif': 'rel()', 'relMotifOf': 'rel()', 'relSeries': 'rel()',
+}
 PERSONAL_FILES = {'i18n-personal.js', 'personal.js'}
 
 
@@ -109,12 +121,21 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(len(zh), len(set(zh)), 'a word is written twice in ' + name)
 
     def test_every_interface_word_is_used(self):
-        files = [f for f in os.listdir(JS) if not f.startswith('i18n')]
+        files = [f for f in os.listdir(JS) if f.endswith('.js') and not f.startswith('i18n')]  # .DS_Store and the like are not sources
         shared = ''.join(source(f) for f in files if f not in PERSONAL_FILES)
         everything = ''.join(source(f) for f in files)
+        # t("key"), or "key" as one of the choices inside a t(...) call
+        read = lambda key, code: re.search(r'\bt\([^()]*"%s"[^()]*\)' % key, code)
         for name, code in (('i18n.js', shared), ('i18n-personal.js', everything)):
-            unused = [k for k in words(name, 'zh') if '"%s"' % k not in code and k not in BUILT_KEYS]
+            unused = [k for k in words(name, 'zh') if not read(k, code) and k not in READ_THROUGH_A_VARIABLE]
             self.assertEqual(unused, [], 'words nothing reads, in ' + name)
+        known = set(words('i18n.js', 'zh')) | set(words('i18n-personal.js', 'zh'))
+        for key in READ_THROUGH_A_VARIABLE:
+            self.assertIn(key, known, 'listed as read through a variable, but there is no such word')
+            if key.endswith('Sub'):
+                self.assertIn('t(MAPT[kind] + "Sub")', everything, 'nothing reads the map subtitles any more')
+            else:
+                self.assertIn('"%s"' % key, everything, 'listed as read through a variable, but the code never names it')
 
     def test_public_page_carries_no_personal_words(self):
         _, html = build('public')
@@ -124,10 +145,42 @@ class BuildTest(unittest.TestCase):
     def test_every_source_file_is_in_the_page(self):
         _, html = build('personal')
         for f in os.listdir(JS):
-            if f != 'public.js':
+            if f.endswith('.js') and f != 'public.js':
                 self.assertIn('/* ===== %s ===== */' % f, html)
         self.assertIn('/* ===== public.js ===== */', build('public')[1])
         self.assertNotIn('{{', html)
+
+    def copy_of_src(self):
+        """A copy of src/ to change freely: build.py reads the files beside itself, so the copy builds from the copy."""
+        folder = os.path.join(tempfile.mkdtemp(), 'src')
+        shutil.copytree(SRC, folder)
+        self.addCleanup(shutil.rmtree, os.path.dirname(folder))
+        return folder
+
+    def test_a_source_file_nobody_listed_stops_the_build(self):
+        for kind in ('css', 'js'):
+            src = self.copy_of_src()
+            with open(os.path.join(src, kind, 'zz-not-listed.' + kind), 'w') as f:
+                f.write('')
+            p = run(os.path.join(src, 'build.py'), tempfile.mkdtemp(), 'public')
+            self.assertNotEqual(p.returncode, 0, kind)
+            self.assertIn('zz-not-listed', p.stderr)
+
+    def test_other_files_in_the_source_folders_are_ignored(self):
+        src = self.copy_of_src()
+        with open(os.path.join(src, 'js', '.DS_Store'), 'wb') as f:
+            f.write(b'\x00\xff')
+        p = run(os.path.join(src, 'build.py'), tempfile.mkdtemp(), 'public')
+        self.assertEqual(p.returncode, 0, p.stderr)
+
+    def test_a_data_url_cannot_end_or_swallow_the_script(self):
+        for url in ('https://example.org/</script>d.json', 'https://example.org/<!--<script>d.json'):
+            p, html = build('public', url)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            script = html[html.rindex('<script>') + 8:html.rindex('</script>')]
+            self.assertNotIn('</script', script)
+            self.assertNotIn('<!--', script)
+            self.assertIn(json.dumps(url).replace('<', '\\u003c'), script)
 
     def test_unknown_mode_fails(self):
         p, html = build('everything')

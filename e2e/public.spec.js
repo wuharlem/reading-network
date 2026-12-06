@@ -160,6 +160,31 @@ test.describe('public page', () => {
     await expect(page.locator('#map-q-list .none')).toContainText('zzzzzz');
   });
 
+  test('text typed into a search box is shown as text, never run as markup', async ({ page, site }) => {
+    for (const [hash, box, list] of [['', '#q', '#q-list'], ['map-lanes', '#map-q', '#map-q-list'], ['map-sun', '#map-q', '#map-q-list']]) {
+      await site.open(hash);
+      await page.locator(box).fill('<img src=x onerror="window.__ran=1"><b>zz</b>');
+      await expect(page.locator(list + ' .none')).toContainText('<b>zz</b>');
+      await expect(page.locator(list + ' img, ' + list + ' b')).toHaveCount(0);
+      expect(await page.evaluate(() => window.__ran)).toBeUndefined();
+    }
+  });
+
+  test('the sunburst search opens the theme of a book whose themes are folded away at the top', async ({ page, site }) => {
+    await site.open('map-sun');
+    const folded = await page.evaluate(() => [...document.querySelectorAll('.map svg .sun.more')].length);
+    expect(folded).toBeGreaterThan(0);
+    const book = node('b-zarathustra') || data.nodes.find(n => n.type === 'book');
+    await page.locator('#map-q').fill(book.label);
+    await page.locator('#map-q-list li[data-id="' + book.id + '"]').click();
+    await expect(page.locator('.map svg .sun.book.sel')).toHaveCount(1);
+  });
+
+  test('an address that is not valid percent-encoding says the page is missing', async ({ page, site }) => {
+    await site.open('100%');
+    await expect(page.locator('main')).toContainText('找不到');
+  });
+
   test('addresses of the two earlier maps lead to the maps that replaced them', async ({ page, site }) => {
     await site.open('map-lineage');
     await expect(page.locator('.map[data-kind="lanes"] svg .mnode.item').first()).toBeVisible();
