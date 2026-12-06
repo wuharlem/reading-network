@@ -243,23 +243,44 @@ test.describe('public page with broken data', () => {
 });
 
 test.describe('public page with data in a newer format', () => {
-  const file = path.join(os.tmpdir(), 'rn-newer-data.json');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rn-')), 'data.json'); // a folder of its own: every worker loads this file
   fs.writeFileSync(file, JSON.stringify({ ...data, format: 99 }));
   test.use({ dataFile: file });
   test('says the page needs updating instead of guessing', async ({ page, site }) => {
     await page.goto('http://rn.test/');
     await expect(page.locator('#boot')).toContainText('格式比這個頁面新');
+    await expect(page.locator('#foot-version')).toContainText('程式 v' + require('../package.json').version);
   });
 });
 
 test.describe('public page with a versioned dataset', () => {
-  const file = path.join(os.tmpdir(), 'rn-versioned-data.json');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rn-')), 'data.json');
   fs.writeFileSync(file, JSON.stringify({ ...data, version: '1.2.0' }));
   test.use({ dataFile: file });
   test('footer links to that release of the data', async ({ page, site }) => {
     await site.open();
     const link = page.locator('#foot-version a', { hasText: '資料 v1.2.0' });
     await expect(link).toHaveAttribute('href', 'https://github.com/wuharlem/reading-network-data/releases/tag/v1.2.0');
+  });
+});
+
+test.describe('public page with data that misstates its format or version', () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rn-')), 'data.json');
+  fs.writeFileSync(file, JSON.stringify({ ...data, format: 1, version: 'v1.2.0' }));
+  test.use({ dataFile: file });
+  test('a version that is not three numbers is not shown', async ({ page, site }) => {
+    await site.open();
+    await expect(page.locator('#foot-version')).not.toContainText('資料');
+  });
+});
+
+test.describe('public page with a format that is not a number', () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rn-')), 'data.json');
+  fs.writeFileSync(file, JSON.stringify({ ...data, format: '2.0.0' }));
+  test.use({ dataFile: file });
+  test('is not read', async ({ page, site }) => {
+    await page.goto('http://rn.test/');
+    await expect(page.locator('#boot')).toContainText('讀不到資料');
   });
 });
 

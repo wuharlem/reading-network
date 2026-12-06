@@ -16,7 +16,7 @@ PREFIX = {kind: spec['prefix'] for kind, spec in FORMAT['nodes'].items()}
 def check_public(test, data):
     """Asserts that data follows docs/DATA.md."""
     test.assertLessEqual(set(data), {'format', 'version', 'nodes', 'edges'})
-    test.assertEqual(data['format'], FORMAT['format'])
+    test.assertEqual(data.get('format', 1), FORMAT['format'])  # a file that does not say counts as format 1
     if 'version' in data:
         test.assertRegex(data['version'], r'^\d+\.\d+\.\d+$')
     nodes = {n['id']: n for n in data['nodes']}
@@ -171,6 +171,20 @@ class MakePublicDataTest(unittest.TestCase):
         line = next(e for e in data['edges'] if e['type'] == 'influence')
         self.assertEqual(line['note'], '乙說過受甲影響。')
         self.assertEqual(line['ref'], ['https://e.org/i'])
+
+    def test_the_pattern_also_cleans_lists_and_refuses_to_publish_a_matching_node(self):
+        full = json.loads(json.dumps(FULL))
+        line = next(e for e in full['edges'] if e['id'] == 'e-7')
+        line['ref'] = ['https://e.org/i', 'https://blog.example/READER/post']
+        out = dump({})
+        self.assertEqual(run(PUBLIC, dump(full), out, 'READER').returncode, 0)
+        self.assertEqual(next(e for e in load(out)['edges'] if e['type'] == 'influence')['ref'], ['https://e.org/i'])
+        next(n for n in full['nodes'] if n['id'] == 'a-one')['label'] = 'READER 的朋友'
+        out = dump({})
+        p = run(PUBLIC, dump(full), out, 'READER')
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn('a-one', p.stderr)
+        self.assertEqual(load(out), {})
 
     def test_dataset_version_is_written_when_given(self):
         self.assertNotIn('version', self.cut())

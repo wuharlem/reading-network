@@ -52,7 +52,7 @@ python3 -I src/build.py <輸出資料夾> personal|public [資料網址]
 
 沒設 `DATA_URL` 時，部署出來的是 `data/sample` 的範例。
 
-頁尾的「程式」連結會指向你的 fork，「資料」和「回報錯誤」預設也指向你的 fork；資料放在另一個 repo 的話，再加一個變數 `DATA_REPO`（寫成 `owner/name`）。自己在本機建的時候，同樣的設定用環境變數 `SITE_REPO`、`DATA_REPO`、`SITE_URL`（網站的網址，分享預覽圖要用）傳給 `build.py`。
+頁尾的「程式」連結會指向你的 fork，「資料」和「回報錯誤」預設也指向你的 fork；資料放在另一個 repo 的話，再加一個變數 `DATA_REPO`（寫成 `owner/name`）；頁尾的資料版號也是連到這個 repo 的 Release，所以設了 `DATA_URL` 就要一起設它。自己在本機建的時候，同樣的設定用環境變數 `SITE_REPO`、`DATA_REPO`、`SITE_URL`（網站的網址，分享預覽圖要用）傳給 `build.py`。
 
 個人的閱讀狀態、評分、筆記不要放進公開的 `data.json`。如果你手上的資料混了個人欄位，先用 `tools/make_public_data.py` 切出公開層。
 

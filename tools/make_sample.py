@@ -4,7 +4,9 @@
 import json, sys
 src, dst, seeds = sys.argv[1], sys.argv[2], set(sys.argv[3:])
 j = json.load(open(src, encoding='utf-8')); N = {n['id']: n for n in j['nodes']}; E = j['edges']
-missing = seeds - set(N); assert not missing, 'unknown ids: %s' % sorted(missing)
+missing = seeds - set(N)
+if missing:
+    sys.exit('unknown ids: %s' % sorted(missing))
 keep = set(seeds)
 keep |= {e['target'] for e in E if e['type'] == 'wrote' and e['source'] in seeds}
 books = {i for i in keep if N[i]['type'] == 'book'}

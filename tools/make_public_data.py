@@ -4,7 +4,8 @@ usage: python3 -I tools/make_public_data.py <full data.json> <public data.json> 
 
 Only the node and edge types and the fields listed in data/format.json are kept (docs/DATA.md explains them).
 Hidden nodes are dropped, and so is any node left without a single line (a translator whose only line was private, for one).
-regex: a text field matching it is dropped (your own name, say); without it, or with "", nothing more is dropped.
+regex: a note or a link matching it is dropped (your own name, say); without it, or with "", nothing more is dropped.
+       If a node itself still matches, nothing is written and the nodes are named.
 version: the version of the dataset you are about to publish, such as 1.2.0; written into the file as "version".
 """
 import json
@@ -14,6 +15,12 @@ import sys
 
 FORMAT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'format.json')
 EMPTY = (None, '', [])
+
+
+def need(ok, message):
+    """Stops with the message when a check on what was passed in fails (not an assert: those vanish under python -O)."""
+    if not ok:
+        sys.exit(message)
 
 
 def load_format():
@@ -38,7 +45,11 @@ def cut(data, fmt, private=None, version=None):
         kept = {'type': e['type'], 'source': e['source'], 'target': e['target']}
         for k in fmt['edges'][e['type']]['fields']:
             v = e.get(k)
-            if v in EMPTY or (private and isinstance(v, str) and private.search(v)):
+            if private and isinstance(v, str) and private.search(v):
+                continue
+            if private and isinstance(v, list):
+                v = [x for x in v if not (isinstance(x, str) and private.search(x))]
+            if v in EMPTY:
                 continue
             kept[k] = v
         edges.append(kept)
@@ -68,16 +79,20 @@ def main(argv):
         full = json.load(f)
     private = re.compile(argv[2]) if len(argv) > 2 and argv[2] else None
     version = argv[3] if len(argv) > 3 else None
-    assert version is None or re.fullmatch(r'\d+\.\d+\.\d+', version), 'version must look like 1.2.0'
+    need(version is None or re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version), 'version must look like 1.2.0')
     public, alone = cut(full, load_format(), private, version)
     text = dumps(public)
     json.loads(text)
+    # a note or a link that matches is dropped above; a match anywhere else (a name, a title) cannot be dropped without
+    # breaking the data, so the file is not written and the places are named instead
+    left = [n['id'] for n in public['nodes'] if private and private.search(json.dumps(n, ensure_ascii=False))]
+    need(not left, 'the private pattern still matches these nodes, nothing was written: %s' % ', '.join(left[:20]))
     with open(argv[1], 'w', encoding='utf-8') as f:
         f.write(text)
     bad = [n['id'] for n in public['nodes'] if not re.fullmatch(r'[A-Za-z0-9-]+', n['id'])]
     print('dropped, no lines left:', len(alone))
     print('nodes', len(public['nodes']), 'edges', len(public['edges']), 'bad ids', bad[:10], len(bad))
-    print(len(text.encode()), 'bytes; matches of the private pattern left:', len(private.findall(text)) if private else 0)
+    print(len(text.encode()), 'bytes')
 
 
 if __name__ == '__main__':

@@ -32,6 +32,12 @@ JS_REST = ['maps.js', 'lanes.js', 'sunburst.js', 'paths.js', 'pages.js', 'tree.j
 MODES = ('personal', 'private', 'public')
 
 
+def need(ok, message):
+    """Stops with the message when a check on what was passed in fails (not an assert: those vanish under python -O)."""
+    if not ok:
+        sys.exit(message)
+
+
 def read(*parts):
     with open(os.path.join(SRC, *parts), encoding='utf-8') as f:
         return f.read()
@@ -39,13 +45,13 @@ def read(*parts):
 
 def fill(page, slot, text):
     """Puts text into a slot of the page; the slot must be there exactly once."""
-    assert page.count(slot) == 1, 'page.html must hold %s exactly once' % slot
+    need(page.count(slot) == 1, 'page.html must hold %s exactly once' % slot)
     return page.replace(slot, text)
 
 
 def repo_url(name, default):
     value = os.environ.get(name, '').strip() or default
-    assert re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', value), 'not an owner/name repository: ' + value
+    need(re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', value), 'not an owner/name repository: ' + value)
     return 'https://github.com/' + value
 
 
@@ -62,7 +68,7 @@ def version():
 def commit():
     """The commit the page was built from, when the deploy workflow says so in BUILD_COMMIT; the footer shows it."""
     sha = os.environ.get('BUILD_COMMIT', '').strip()
-    assert re.fullmatch(r'[0-9a-f]{7,40}|', sha), 'BUILD_COMMIT must be a commit id'
+    need(re.fullmatch(r'[0-9a-f]{7,40}|', sha), 'BUILD_COMMIT must be a commit id')
     return sha
 
 
@@ -70,7 +76,7 @@ def site_meta():
     url = os.environ.get('SITE_URL', '').strip()
     if not url:
         return ''
-    assert re.fullmatch(r'https://[A-Za-z0-9._~/%-]+', url), 'SITE_URL must be an https address'
+    need(re.fullmatch(r'https://[A-Za-z0-9._~/%-]+', url), 'SITE_URL must be an https address')
     if not url.endswith('/'):
         url += '/'
     return '<meta property="og:url" content="%s">\n<meta property="og:image" content="%sog.png">\n' % (url, url)
@@ -87,7 +93,7 @@ def script(personal, data_url):
     files = JS_START + (JS_PERSONAL if personal else JS_PUBLIC) + JS_REST
     body = ''.join('/* ===== %s ===== */\n%s' % (name, read('js', name)) for name in files)
     text = '(function(){\n"use strict";\n' + settings + body + '})();\n'
-    assert '</script' not in text.lower(), 'the script holds "</script", which would end the script element early'
+    need('</script' not in text.lower(), 'the script holds "</script", which would end the script element early')
     return text
 
 
@@ -95,11 +101,11 @@ def check_lists():
     """A source file nobody listed would be left out of the page without a word, so that stops the build."""
     for folder, listed in (('css', CSS), ('js', JS_START + JS_PERSONAL + JS_PUBLIC + JS_REST)):
         found = {f for f in os.listdir(os.path.join(SRC, folder)) if f.endswith('.' + folder)}
-        assert found == set(listed), 'src/%s and the list in build.py differ: %s' % (folder, sorted(found ^ set(listed)))
+        need(found == set(listed), 'src/%s and the list in build.py differ: %s' % (folder, sorted(found ^ set(listed))))
 
 
 def build(mode, data_url='data.json'):
-    assert mode in MODES, 'mode must be personal or public'
+    need(mode in MODES, 'mode must be personal or public')
     check_lists()
     page = read('page.html')
     page = fill(page, '<!--SITE_META-->\n', site_meta())
