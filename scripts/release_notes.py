@@ -24,10 +24,18 @@ def notes(changelog, version):
     return m.group(1).strip() if m else None
 
 
+def git(root, *args):
+    return subprocess.run(('git', '-C', root) + args, capture_output=True, text=True, encoding='utf-8', errors='replace')
+
+
 def at(root, commit, name):
-    """A file as it was at a commit; None when it was not there."""
-    got = subprocess.run(['git', '-C', root, 'show', '%s:%s' % (commit, name)], capture_output=True)
-    return got.stdout.decode('utf-8', 'replace') if got.returncode == 0 else None
+    """A file as it was at a commit; None when it was not there. Any other git failure stops the script."""
+    got = git(root, 'show', '%s:%s' % (commit, name))
+    if got.returncode == 0:
+        return got.stdout
+    if 'does not exist in' in got.stderr or 'exists on disk, but not in' in got.stderr:
+        return None
+    sys.exit('git could not read %s at %s: %s' % (name, commit, got.stderr.strip()))
 
 
 def releasable(root, commit, version):
@@ -45,8 +53,12 @@ def release_commit(root=ROOT):
     (first parents, so never a commit of a merged branch), the oldest one in the unbroken run that carries this version
     together with its notes. An earlier spell of the same version, before a revert, or a bump whose notes came later, does not count.
     None when HEAD itself cannot be released."""
+    if git(root, 'rev-parse', '--is-shallow-repository').stdout.strip() != 'false':
+        sys.exit('this needs the whole history: fetch it first (actions/checkout with fetch-depth: 0)')
     version = json.loads(at(root, 'HEAD', 'package.json') or '{}').get('version')
-    line = subprocess.run(['git', '-C', root, 'rev-list', '--first-parent', 'HEAD'], capture_output=True, text=True, check=True)
+    line = git(root, 'rev-list', '--first-parent', 'HEAD')
+    if line.returncode != 0:
+        sys.exit('git could not list the history: ' + line.stderr.strip())
     found = None
     for commit in line.stdout.split():
         if not releasable(root, commit, version):

@@ -35,13 +35,7 @@ jobs:
           python3 -I scripts/release_notes.py "$version" > notes.md
           # the commit on main that brought this version (see release_commit in scripts/release_notes.py); no guessing if there is none
           commit=$(python3 -I scripts/release_notes.py --commit)
-          # a run for an older version that finishes late must not take "Latest" from a newer release
-          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2> /dev/null || true)
-          mark=""
-          if [ -n "$latest" ] && [ "$(printf '%s\n' "$latest" "v$version" | sort -V | tail -n 1)" != "v$version" ]; then
-            mark="--latest=false"
-          fi
-          if ! gh release create "v$version" --target "$commit" --title "v$version" --notes-file notes.md $mark 2> problem.txt; then
+          if ! gh release create "v$version" --target "$commit" --title "v$version" --notes-file notes.md --latest=false 2> problem.txt; then
             # another run for the same version got there first: that is the same release, not a failure
             if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" --silent; then
               echo "v$version was released by another run"
@@ -50,3 +44,12 @@ jobs:
             cat problem.txt
             exit 1
           fi
+      - name: Mark the highest version as the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # decided after creating, from what is really there, so runs that overlap or finish out of order agree in the end;
+          # a failed lookup fails the step instead of guessing
+          highest=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          test -n "$highest"
+          gh release edit "$highest" --latest
