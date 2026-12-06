@@ -41,6 +41,8 @@ function drawSun() {
       kind: "theme",
       children: bare.map((b) => ({ id: b.id, kind: "book" })),
     });
+  /* every question and theme the picture holds, before small themes are folded together at the top */
+  const inTree = new Set(tree.children.flatMap((m) => [m.id, ...m.children.map((x) => x.id)]));
   const atTop =
     sunAt === "root" || !tree.children.some((m) => m.id === sunAt || m.children.some((x) => x.id === sunAt));
   if (atTop) {
@@ -240,7 +242,7 @@ function drawSun() {
         seen = new Set();
       for (const x of N.values()) {
         if (x.type === "motif" || x.type === "theme") {
-          if (!full.descendants().some((d) => d.data.id === x.id && d.data.kind === x.type)) continue;
+          if (!inTree.has(x.id)) continue;
           const s = fscore(x, v);
           if (s < 9) out.push([s + 0.5, { id: x.id, k: t(x.type), name: name(x), o: "" }]);
         }
@@ -266,9 +268,7 @@ function drawSun() {
       const n = N.get(id);
       if (!n) return;
       if (n.type === "book") {
-        const e = out(id, "theme").find((e) =>
-          full.descendants().some((d) => d.data.id === e.target && d.data.kind === "theme"),
-        );
+        const e = out(id, "theme").find((e) => inTree.has(e.target));
         sunAt = e ? e.target : "t-none";
         mapSel = id;
       } else {

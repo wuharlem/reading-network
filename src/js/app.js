@@ -2,7 +2,7 @@
 const SB = document.querySelector(".search");
 let first = true;
 function render() {
-  let id = decodeURIComponent((location.hash || "").slice(1));
+  let id = hashId();
   if (id === "main") id = "";
   const n = N.get(id),
     main = $("main");

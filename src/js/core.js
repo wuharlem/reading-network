@@ -160,6 +160,16 @@ const head = (kind, n, sub) =>
   "</h1>" +
   (sub ? '<p class="sub">' + sub + "</p>" : "") +
   "</div>";
+/* the node id or view name in the address, "" for the start page. A "#" part that is not valid percent-encoding
+   (index.html#100%) names nothing, so it comes back as written and the page says it is not there. */
+function hashId() {
+  const raw = (location.hash || "").slice(1);
+  try {
+    return decodeURIComponent(raw);
+  } catch (e) {
+    return raw;
+  }
+}
 const allBooks = () => [...N.values()].filter((n) => n.type === "book");
 /* how wide a string will be drawn at font size fs, and a string cut to a width (a Chinese character counts 1, a Latin letter about half) */
 function tw(s, fs) {

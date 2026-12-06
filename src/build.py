@@ -66,12 +66,21 @@ def script(personal, data_url):
         json.dumps(repo_url('DATA_REPO', 'wuharlem/reading-network-data')))
     files = JS_START + (JS_PERSONAL if personal else JS_PUBLIC) + JS_REST
     body = ''.join('/* ===== %s ===== */\n%s' % (name, read('js', name)) for name in files)
-    assert '</script' not in body.lower(), 'a source file holds "</script", which would end the script element early'
-    return '(function(){\n"use strict";\n' + settings + body + '})();\n'
+    text = '(function(){\n"use strict";\n' + settings + body + '})();\n'
+    assert '</script' not in text.lower(), 'the script holds "</script", which would end the script element early'
+    return text
+
+
+def check_lists():
+    """A source file nobody listed would be left out of the page without a word, so that stops the build."""
+    for folder, listed in (('css', CSS), ('js', JS_START + JS_PERSONAL + JS_PUBLIC + JS_REST)):
+        found = {f for f in os.listdir(os.path.join(SRC, folder)) if f.endswith('.' + folder)}
+        assert found == set(listed), 'src/%s and the list in build.py differ: %s' % (folder, sorted(found ^ set(listed)))
 
 
 def build(mode, data_url='data.json'):
     assert mode in MODES, 'mode must be personal or public'
+    check_lists()
     page = read('page.html')
     page = fill(page, '<!--SITE_META-->\n', site_meta())
     page = fill(page, '/*{{CSS}}*/\n', ''.join(read('css', name) for name in CSS))

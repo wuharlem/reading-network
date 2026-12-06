@@ -43,6 +43,16 @@ test.describe('personal page', () => {
     await expect(page.locator('#my-rating')).toHaveValue('4.5');
   });
 
+  test('a click right after typing a rating is not lost', async ({ page, site }) => {
+    await site.open('b-1984');
+    await page.locator('#my-rating').fill('4');
+    await page.locator('button[data-st="讀完"]').click();
+    await expect(page.locator('button[data-st="讀完"]')).toHaveAttribute('aria-pressed', 'true');
+    const entry = (await stored(page)).state[0][1];
+    expect(entry.rating).toBe(4);
+    expect(entry.status).toBe('讀完');
+  });
+
   test('finished date appears only for finished books and must be a date', async ({ page, site }) => {
     await site.open('b-1984');
     await expect(page.locator('#my-fin')).toHaveCount(0);

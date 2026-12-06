@@ -1,7 +1,7 @@
 /* ---------- search ---------- */
 /* a search box with a list under it, used by the header and by the maps. q is the input, list its <ul>, prefix names the options.
    opts.items(v) returns the matches for the typed text (lower case) as [{id, k (kind label), name, o (second line)}], best first;
-   opts.pick(id) is called with the chosen one; opts.none(text) is the line shown when nothing matches (already safe to put in the page). */
+   opts.pick(id) is called with the chosen one; opts.none(text) is the line shown when nothing matches, as plain text: it is escaped here, like everything else in the list. */
 function combobox(q, list, prefix, opts) {
   let hits = [],
     hi = 0;
@@ -38,7 +38,7 @@ function combobox(q, list, prefix, opts) {
               "</li>",
           )
           .join("")
-      : '<li class="none" role="option" aria-disabled="true">' + opts.none(q.value.trim()) + "</li>";
+      : '<li class="none" role="option" aria-disabled="true">' + esc(opts.none(q.value.trim())) + "</li>";
     list.hidden = false;
     q.setAttribute("aria-expanded", "true");
     q.setAttribute("aria-activedescendant", hits.length ? prefix + hi : "");
@@ -62,6 +62,8 @@ function combobox(q, list, prefix, opts) {
         draw();
       }
     } else if (ev.key === "Enter") {
+      /* Enter that confirms a word in an input method (Chinese, Japanese...) belongs to the input method, not to the list */
+      if (ev.isComposing || ev.keyCode === 229) return;
       ev.preventDefault();
       if (hits[hi]) go(hits[hi].id);
     } else if (ev.key === "Escape") {
@@ -104,5 +106,5 @@ combobox($("q"), $("q-list"), "q-o", {
   pick: (id) => {
     location.hash = id;
   },
-  none: (v) => t("none") + (L === "zh" ? "「" + esc(v) + "」" : ' "' + esc(v) + '"'),
+  none: (v) => t("none") + (L === "zh" ? "「" + v + "」" : ' "' + v + '"'),
 });
