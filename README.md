@@ -93,7 +93,7 @@ npm run lint                             # 排版（Prettier）和 ESLint；npm 
 | `src/build.py` | 把上面這些照順序放進 `page.html`，產生一個 `index.html`；兩種模式只差在拿哪些檔 |
 | `data/format.json` | 資料格式，程式讀的那一份（說明在 `docs/DATA.md`） |
 | `src/static/` | 跟頁面一起部署的檔：分享連結時的預覽圖 `og.png` |
-| `tools/` | 給你處理資料用的：`make_public_data.py` 從帶個人欄位的資料切出公開層，`make_sample.py` 從公開資料切一份小範例 |
+| `tools/` | 給你處理資料用的：`make_public_data.py` 從帶個人欄位的資料切出公開層，`make_sample.py` 從公開資料切一份小範例，`upgrade_data.py` 把第 1 版格式的資料檔轉成第 2 版 |
 | `scripts/` | 開發和 CI 用的：`lint.js` 對組好的程式跑 ESLint，`release_notes.py` 從 `CHANGELOG.md` 取出某一版的說明 |
 | `tests/unit/` | 單元測試（Python unittest） |
 | `tests/logic/` | 邏輯測試（Node 內建的 test runner） |

@@ -3,6 +3,13 @@
 程式的版號照 [Semantic Versioning](https://semver.org/lang/zh-TW/)：改了資料格式或建置指令而且舊的不能用，升第一碼（1.0.0 之前升第二碼）；加功能升第二碼；修 bug 升第三碼。
 版號寫在 `package.json`。合併到 `main` 時，如果這個版號還沒發過，GitHub Actions 會自動打 tag、發 Release，內容就是下面那一節。資料有自己的版號，見 [reading-network-data](https://github.com/wuharlem/reading-network-data)。
 
+## v0.2.0 (2026-12-06)
+
+- 資料格式第 2 版：語言、國家、`how`、`aspect`、主題的 `level`，以及個人層的閱讀狀態和負擔，都從中文字改成中性代碼（`ja`、`JP`、`own-account`、`to-read`…），清單在 `data/format.json`，說明在 `docs/DATA.md`。國家後面的補充拆到新欄位 `countryNote`、`countryNoteEn`。
+- 第 1 版的 `data.json` 和存在瀏覽器裡的舊個人紀錄，頁面照樣能讀（讀的時候轉成代碼），畫面上的字不變。
+- 新工具 `tools/upgrade_data.py <第 1 版> <第 2 版>`：把資料檔轉成第 2 版；遇到不認得的字會列出來，不寫檔。`tools/make_public_data.py` 只收第 2 版的檔。
+- 頁面沒有收的國家或語言代碼，用瀏覽器內建的名稱顯示。
+
 ## v0.1.1 (2026-12-06)
 
 - 修正：影響線有迴圈時，首頁的最長影響鏈會因為資料檔裡作者的順序不同而少算，現在不會了。

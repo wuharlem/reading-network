@@ -83,7 +83,7 @@ function drawSun() {
           : d.data.id === "t-none"
             ? t("noTheme")
             : name(N.get(d.data.id));
-  const read = (b) => stOf(N.get(b)).status !== "待讀";
+  const read = (b) => stOf(N.get(b)).status !== "to-read";
   const tally = (d) => {
     const all = new Set(d.leaves().map((v) => v.data.id));
     let k = 0;
@@ -112,7 +112,9 @@ function drawSun() {
   const cls = (d) => {
     if (d.data.kind !== "book") return "sun " + (d.data.kind === "more" ? "theme more" : d.data.kind);
     const s = stOf(N.get(d.data.id)).status;
-    return "sun book" + (s === "在讀" ? " now" : s !== "待讀" ? " own" : "") + (mapSel === d.data.id ? " sel" : "");
+    return (
+      "sun book" + (s === "reading" ? " now" : s !== "to-read" ? " own" : "") + (mapSel === d.data.id ? " sel" : "")
+    );
   };
   const ws = g.selectAll("path.sun").data(shown).join("path").attr("class", cls).attr("d", arc);
   ws.append("title").text(label);

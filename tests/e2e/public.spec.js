@@ -3,6 +3,7 @@ const os = require('os');
 const path = require('path');
 const { test, expect, data, node } = require('./site');
 
+const root = path.join(__dirname, '..', '..');
 const count = type => data.nodes.filter(n => n.type === type).length;
 const lines = data.edges.filter(e => e.type === 'influence');
 
@@ -281,6 +282,60 @@ test.describe('public page with a format that is not a number', () => {
   test('is not read', async ({ page, site }) => {
     await page.goto('http://rn.test/');
     await expect(page.locator('#boot')).toContainText('讀不到資料');
+  });
+});
+
+// the same page whichever format the file is in: format 1 wrote words, format 2 writes codes
+const pageText = async (page, id, english) => {
+  await page.goto('http://rn.test/#' + id);
+  await page.locator('main h1').waitFor();
+  if (english) await page.locator('#lang-btn').click();
+  const text = await page.locator('main').innerText();
+  if (english) await page.locator('#lang-btn').click();
+  return text;
+};
+const WRITERS = ['a-camus', 'a-kafka', 'a-borges', 'b-letranger', 'b-1984', 'map-lanes'];
+
+test.describe('public page with data in the format before codes', () => {
+  const file = path.join(root, 'tests', 'fixtures', 'sample-format-1.json');
+  test.use({ dataFile: file });
+  test('shows the words the old file wrote', async ({ page, site }) => {
+    await site.open('a-camus');
+    await expect(page.locator('.head')).toContainText('法國（生於法屬阿爾及利亞）');
+    await expect(page.locator('main .chip.how').first()).toHaveText('依據改寫');
+    await site.open('b-letranger');
+    await expect(page.locator('main dl')).toContainText('法文');
+    await page.locator('#lang-btn').click();
+    await expect(page.locator('main dl')).toContainText('French');
+    await page.locator('#lang-btn').click();
+  });
+});
+
+test.describe('public page with codes', () => {
+  test('reads the same in Chinese as the old words did', async ({ page, site }) => {
+    const old = JSON.parse(fs.readFileSync(path.join(root, 'tests', 'fixtures', 'sample-format-1.json'), 'utf8'));
+    await site.open();
+    const now = {};
+    for (const id of WRITERS) now[id] = await pageText(page, id);
+    await page.route('http://rn.test/data.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(old) }));
+    await page.reload();
+    for (const id of WRITERS) expect(await pageText(page, id), id).toBe(now[id]);
+  });
+
+  test('a note about the country has its own English, and a code the page has no word for is named by the browser', async ({ page, site }) => {
+    const data = JSON.parse(fs.readFileSync(path.join(root, 'data', 'sample', 'data.json'), 'utf8'));
+    Object.assign(data.nodes.find(n => n.id === 'a-kafka'), { country: 'PT' });
+    await page.route('http://rn.test/data.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
+    await site.open('a-kafka');
+    await expect(page.locator('.head')).toContainText('葡萄牙');
+    await page.locator('#lang-btn').click();
+    await expect(page.locator('.head')).toContainText('Portugal');
+    await page.locator('#lang-btn').click();
+    await site.open('a-camus');
+    await expect(page.locator('.head')).toContainText('法國（生於法屬阿爾及利亞）');
+    await page.locator('#lang-btn').click();
+    await expect(page.locator('.head')).toContainText('France (born in French Algeria)');
+    await expect(page.locator('main .chip.how').first()).toHaveText('BasisRewriting');
   });
 });
 

@@ -93,7 +93,7 @@ function yearOfAuthor(a) {
   }
   return y === Infinity ? null : y;
 }
-const ownAuthor = (a) => (booksOf(a.id).some((b) => stOf(b).status !== "待讀") ? 1 : 0);
+const ownAuthor = (a) => (booksOf(a.id).some((b) => stOf(b).status !== "to-read") ? 1 : 0);
 /* search inside a map: type a writer or a book, pick one, and the map moves to it and lights it up.
    opts.items(q) returns [{id, k (kind label), name, o (second line)}]; opts.pick(id) does the moving. The box itself is combobox() in search.js. */
 function mapFind(opts) {

@@ -67,7 +67,9 @@ def cut(data, fmt, private=None, version=None):
 def dumps(data):
     """One node or edge per line, so that a change to the data shows up as changed lines."""
     line = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
-    head = ''.join('%s:%s,' % (line(k), line(data[k])) for k in ('format', 'version') if k in data)
+    first = [k for k in ('format', 'version') if k in data]
+    rest = [k for k in data if k not in ('format', 'version', 'nodes', 'edges')]
+    head = ''.join('%s:%s,' % (line(k), line(data[k])) for k in first + rest)
     return '{%s"nodes":[\n%s\n],"edges":[\n%s\n]}\n' % (
         head, ',\n'.join(line(n) for n in data['nodes']), ',\n'.join(line(e) for e in data['edges']))
 
@@ -77,10 +79,14 @@ def main(argv):
         sys.exit(__doc__)
     with open(argv[0], encoding='utf-8') as f:
         full = json.load(f)
+    fmt = load_format()
+    need(full.get('format', 1) == fmt['format'],
+         'this file is format %s and the public layer is format %s: convert it first with tools/upgrade_data.py'
+         % (full.get('format', 1), fmt['format']))
     private = re.compile(argv[2]) if len(argv) > 2 and argv[2] else None
     version = argv[3] if len(argv) > 3 else None
     need(version is None or re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version), 'version must look like 1.2.0')
-    public, alone = cut(full, load_format(), private, version)
+    public, alone = cut(full, fmt, private, version)
     text = dumps(public)
     json.loads(text)
     # a note or a link that matches is dropped above; a match anywhere else (a name, a title) cannot be dropped without
