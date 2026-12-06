@@ -1,20 +1,23 @@
 name: Release
-# When a merge to main carries a version in package.json that has no release yet, tag it and publish a GitHub Release
-# with that version's section of CHANGELOG.md. Nothing happens on merges that leave the version alone.
+# When main carries a version in package.json that has no release yet, tag it and publish a GitHub Release with that
+# version's section of CHANGELOG.md. The tag goes on the commit that brought the version to main, whichever run gets there,
+# so runs for merges that land close together cannot tag the wrong commit, and no run needs to wait for another
+# (a queue of waiting runs keeps only the newest, which could leave a version without a release).
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
-# one at a time, in the order of the merges: two runs side by side could both decide to release, and tag the wrong commit
-concurrency:
-  group: release
-  cancel-in-progress: false
 jobs:
   release:
+    # a run started by hand on another branch must not publish what is not on main
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Release the version in package.json if it is new
         env:
           GH_TOKEN: ${{ github.token }}
@@ -30,4 +33,20 @@ jobs:
             exit 1
           fi
           python3 -I scripts/release_notes.py "$version" > notes.md
-          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file notes.md
+          # the commit on main that brought this version (see release_commit in scripts/release_notes.py); no guessing if there is none
+          commit=$(python3 -I scripts/release_notes.py --commit)
+          # a run for an older version that finishes late must not take "Latest" from a newer release
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2> /dev/null || true)
+          mark=""
+          if [ -n "$latest" ] && [ "$(printf '%s\n' "$latest" "v$version" | sort -V | tail -n 1)" != "v$version" ]; then
+            mark="--latest=false"
+          fi
+          if ! gh release create "v$version" --target "$commit" --title "v$version" --notes-file notes.md $mark 2> problem.txt; then
+            # another run for the same version got there first: that is the same release, not a failure
+            if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" --silent; then
+              echo "v$version was released by another run"
+              exit 0
+            fi
+            cat problem.txt
+            exit 1
+          fi
