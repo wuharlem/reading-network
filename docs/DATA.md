@@ -26,9 +26,11 @@ The page reads one file, `data.json`, shaped `{"nodes": [...], "edges": [...]}`.
 | `theme` | 書 → 主題 | |
 | `motif` | 主題 → 母題 | |
 | `field` | 書 → 領域 | |
-| `award` | 書或作者 → 獎項 | `note`、`ref` |
+| `award` | 書或作者 → 獎項 | `note`、`ref`（一個來源網址，或網址陣列） |
 | `influence` | 影響別人的 → 受影響的 | `note` 說明、`how` 怎麼知道的（陣列，如 `["自述"]`）、`aspect` 影響在哪方面（陣列）、`ref` 來源網址陣列、`refNote` 來源的補充說明 |
 | `cite`、`mention` | 被引用或被提到的 → 引用它的 | 同 `influence` |
+
+`how` 只用這些詞：`師承`、`自述`、`評論`、`改寫`、`致敬`、`回應`、`同一作者`。`aspect` 只用：`文體`、`主題`、`形式`、`思想`、`題材`、`啟蒙`。
 
 譜系線（`influence`、`cite`、`mention`）是這個網絡的重點：每一條都應該有 `ref` 來源，`note` 寫清楚繼承了什麼、怎麼轉化。
 

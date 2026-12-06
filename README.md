@@ -9,6 +9,8 @@ A map of literature held together by sources: writers, books, themes, and lines 
 - 找路徑：任兩位作者或兩本書之間，沿著影響線怎麼走
 - `personal` 模式多一層「我的書」：閱讀狀態、評分、負擔，只存在你的瀏覽器
 
+網站：https://wuharlem.github.io/reading-network/
+
 程式和資料是分開的。這個 repo 只有程式和一份小範例；完整的公開資料在 [reading-network-data](https://github.com/wuharlem/reading-network-data)。
 
 ## 跑起來 Quick start
@@ -56,7 +58,7 @@ npm ci && npx playwright test            # E2E：用本機的 Chrome 跑建好�
 - `tests/`：`build.py` 兩種模式與資料網址、`make_public_data.py` 會不會漏出個人欄位、`make_sample.py`、範例資料是否符合 [docs/DATA.md](docs/DATA.md)。
 - `e2e/`：搜尋、作者頁、書頁、語言切換、兩張地圖、找路徑、資料載入失敗；個人模式的狀態、評分、讀完日期、負擔有沒有存進 localStorage，以及這些資料不會送出瀏覽器。
 
-每次 push 和 PR 都會在 GitHub Actions 跑一次。
+每次 push 和 PR 都會在 GitHub Actions 跑一次。修改請走 feature branch 和 pull request，檢查通過才合併，見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 檔案 Layout
 
