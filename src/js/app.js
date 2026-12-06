@@ -1,0 +1,111 @@
+/* ---------- the page itself: which view an address shows, the language switch, loading the data ---------- */
+const SB = document.querySelector(".search");
+let first = true;
+function render() {
+  let id = decodeURIComponent((location.hash || "").slice(1));
+  if (id === "main") id = "";
+  const n = N.get(id),
+    main = $("main");
+  document.documentElement.lang = L === "zh" ? "zh-Hant" : "en";
+  $("skip").textContent = t("skip");
+  $("brand").textContent = t("brand");
+  $("q").placeholder = t("search");
+  $("q").setAttribute("aria-label", t("searchLabel"));
+  $("lang-btn").textContent = t("other");
+  $("foot").textContent = t("foot");
+  $("foot-links").innerHTML = [
+    [REPO, t("code") + " (MIT)"],
+    [DATA_REPO, t("data") + " (CC BY 4.0)"],
+    [DATA_REPO && DATA_REPO + "/issues/new", t("report")],
+  ]
+    .filter((x) => x[0])
+    .map((x) => '<a href="' + esc(x[0]) + '" target="_blank" rel="noopener">' + esc(x[1]) + "</a>")
+    .join(" · ");
+  $("lang-btn").parentNode.insertBefore(SB, $("lang-btn")); /* back to the header before the page is rebuilt */
+  const shelf = SHELF.some((x) => x[0] === id);
+  $("nav").innerHTML =
+    (PRIVATE ? '<a href="#mine-reading"' + (shelf ? ' aria-current="page"' : "") + ">" + t("mine") + "</a>" : "") +
+    '<a href="#map-lanes"' +
+    (MAPS[id] ? ' aria-current="page"' : "") +
+    ">" +
+    t("maps") +
+    '</a><a href="#path"' +
+    (/^path(:|$)/.test(id) ? ' aria-current="page"' : "") +
+    ">" +
+    t("pathNav") +
+    "</a>";
+  main.innerHTML =
+    !id || id === "top"
+      ? home()
+      : shelf
+        ? shelfPage(id)
+        : MAPS[id]
+          ? mapPage(MAPS[id])
+          : /^path(:|$)/.test(id)
+            ? pathPage(id.slice(5))
+            : !n
+              ? '<div class="head"><a class="back" href="#top">' +
+                t("home") +
+                "</a><h1>" +
+                t("notFound") +
+                "</h1></div>"
+              : n.type === "author"
+                ? authorPage(n)
+                : n.type === "book"
+                  ? bookPage(n)
+                  : n.type === "theme"
+                    ? themePage(n)
+                    : n.type === "motif"
+                      ? motifPage(n)
+                      : home();
+  const slot = $("hero-search");
+  if (slot) slot.replaceWith(SB);
+  if (MAPS[id]) drawMap(MAPS[id]);
+  if (n && (n.type === "author" || n.type === "book")) {
+    const hd = main.querySelector(".head");
+    if (hd)
+      hd.insertAdjacentHTML(
+        "beforeend",
+        '<p class="fromhere"><a href="#path:' + encodeURIComponent(n.id) + '%3E">' + t("pathFromHere") + "</a></p>",
+      );
+  }
+  if (!first) {
+    window.scrollTo(0, 0);
+    main.focus({ preventScroll: true });
+  }
+  first = false;
+  /* each page gets its own tab title, so tabs, history and bookmarks can be told apart */
+  const h1 = main.querySelector("h1");
+  document.title =
+    (id && id !== "top" && h1 ? h1.textContent.trim() + " · " : "") + (L === "zh" ? "閱讀網絡" : "Reading Network");
+}
+window.addEventListener("hashchange", render);
+$("lang-btn").addEventListener("click", () => {
+  L = L === "zh" ? "en" : "zh";
+  try {
+    localStorage.setItem(LANG_KEY, L);
+  } catch (e) {}
+  first = true;
+  render();
+});
+
+fetch(DATA_URL, { cache: "no-cache" })
+  .then((r) => {
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  })
+  .then((j) => {
+    for (const n of j.nodes) N.set(n.id, n);
+    for (const e of j.edges) {
+      if (!N.has(e.source) || !N.has(e.target)) continue;
+      if (!OUT.has(e.source)) OUT.set(e.source, []);
+      OUT.get(e.source).push(e);
+      if (!IN.has(e.target)) IN.set(e.target, []);
+      IN.get(e.target).push(e);
+    }
+    render();
+    bootState();
+  })
+  .catch(() => {
+    $("boot").textContent = t("loadFail");
+  });

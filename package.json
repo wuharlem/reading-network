@@ -5,10 +5,16 @@
   "scripts": {
     "test:unit": "python3 -m unittest discover -s tests",
     "test:e2e": "playwright test",
+    "lint": "prettier --check \"src/js/*.js\" \"src/css/*.css\" && node tools/lint.js",
+    "format": "prettier --write \"src/js/*.js\" \"src/css/*.css\"",
     "test": "npm run test:unit && npm run test:e2e"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.49.0",
-    "d3": "7.9.0"
+    "d3": "7.9.0",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2"
   }
 }

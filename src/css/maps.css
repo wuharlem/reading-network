@@ -1,0 +1,320 @@
+/* maps (DESIGN.md section 12) */
+.mfind {
+  flex: 1 1 220px;
+  max-width: 340px;
+  margin-left: 0;
+}
+#map-q-list {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--ink);
+  box-shadow: 6px 6px 0 color-mix(in oklch, var(--ink) 12%, transparent);
+  max-height: 50vh;
+  overflow-y: auto;
+}
+#map-q-list li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 14px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+}
+#map-q-list li:last-child {
+  border-bottom: none;
+}
+#map-q-list li[aria-selected="true"],
+#map-q-list li:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+#map-q-list li[aria-selected="true"] .k,
+#map-q-list li:hover .k,
+#map-q-list li[aria-selected="true"] .o,
+#map-q-list li:hover .o {
+  color: inherit;
+}
+#map-q-list .k {
+  flex: none;
+  width: 3.6em;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+#map-q-list .o {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+#map-q-list .none {
+  color: var(--ink-soft);
+  cursor: default;
+}
+.mnode.found circle {
+  stroke: var(--accent);
+  stroke-width: 3;
+  transform: scale(calc(var(--ds, 1) * 1.6));
+}
+.mnode.found .it {
+  display: block;
+  fill: var(--accent);
+  font-weight: 700;
+}
+.mapbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  justify-content: space-between;
+}
+.map {
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  overflow: hidden;
+  touch-action: none;
+}
+.map svg {
+  display: block;
+  cursor: grab;
+}
+.mnode {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.mnode.item circle {
+  fill: var(--line);
+  stroke: var(--bg);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transform: scale(var(--ds, 1));
+}
+.mnode.item.own circle {
+  fill: var(--ink);
+}
+.mnode .it {
+  display: none;
+  font-family: var(--body);
+  font-size: calc(12.5px * var(--ms, 1));
+  fill: var(--ink-soft);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: calc(3px * var(--ms, 1));
+  transform: translate(calc(8px * var(--ms, 1)), calc(4px * var(--ms, 1)));
+}
+.mnode.own .it {
+  fill: var(--ink);
+  font-weight: 500;
+}
+.mnode.lab .it {
+  display: block;
+}
+.mnode.dim {
+  opacity: 0.22;
+}
+.mnode.on.item circle {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.mlink {
+  stroke: var(--muted);
+  stroke-opacity: 0.2;
+  fill: none;
+}
+.mlink.hot {
+  stroke: var(--accent);
+  stroke-opacity: 0.9;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.mapinfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-height: 72px;
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.mapinfo .who {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+}
+.mapinfo .who > a {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.mapinfo .by {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+button.chip.gbtn {
+  min-height: 0;
+  padding: 6px 14px;
+  font-size: 15px;
+  border-color: var(--ink);
+}
+button.chip .count {
+  color: inherit;
+  margin-left: 6px;
+}
+.lane-rule {
+  stroke: var(--ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.lane-tick {
+  stroke: var(--line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.lane-cap {
+  font-family: var(--mono);
+  font-size: calc(11px * var(--ms, 1));
+  letter-spacing: 0.06em;
+  fill: var(--muted);
+}
+.lane-cap.hot {
+  fill: var(--accent);
+}
+.lane-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: calc(15px * var(--ms, 1));
+  fill: var(--ink);
+}
+.map[data-kind="lanes"] .mnode.item circle {
+  fill: var(--muted);
+}
+.map[data-kind="lanes"] .mnode.item.own circle {
+  fill: var(--ink);
+}
+.mlink.hot.up {
+  stroke: var(--ink);
+}
+.mnode.on.up.item circle {
+  stroke: var(--ink);
+}
+.sw {
+  display: inline-block;
+  width: 20px;
+  border-top: 2px solid var(--accent);
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.sw.up {
+  border-top-color: var(--ink);
+}
+.mlink.lane {
+  stroke-opacity: 0.1;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.mlink.lane.dim {
+  stroke-opacity: 0.03;
+}
+.sun {
+  stroke: var(--bg);
+  stroke-width: 1;
+  cursor: pointer;
+  transition: fill 0.15s;
+}
+.sun.motif {
+  fill: var(--bg);
+  stroke: var(--ink);
+}
+.sun.theme {
+  fill: var(--hover);
+  stroke: var(--line);
+}
+.sun.motif:hover,
+.sun.theme:hover {
+  fill: var(--line);
+}
+.sun.book {
+  fill: var(--line);
+}
+.map.dense .sun.book {
+  stroke-width: 0.35;
+}
+.sun.book.own {
+  fill: var(--ink);
+}
+.sun.book.now {
+  fill: var(--accent);
+}
+.sun.book:hover,
+.sun.book.sel,
+.sun.book.same {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.sun.more {
+  fill: var(--bg);
+  stroke: var(--line);
+  stroke-dasharray: 3 3;
+}
+.sun-read {
+  fill: var(--ink);
+  pointer-events: none;
+}
+.sun-lab text.more {
+  fill: var(--muted);
+}
+.sun-mid .gc.back {
+  fill: var(--muted);
+}
+.mapinfo .nm {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.sun-mid circle {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.sun-mid.can {
+  cursor: pointer;
+}
+.sun-mid.can:hover circle {
+  fill: var(--hover);
+}
+.sun-mid .gt {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15px;
+  fill: var(--ink);
+}
+.sun-mid .gc {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--accent);
+}
+.sun-lab text {
+  pointer-events: none;
+  font-family: var(--body);
+  fill: var(--ink-soft);
+}
+.sun-lab text.motif {
+  font-family: var(--display);
+  font-weight: 700;
+  fill: var(--ink);
+}
+.sun-lab text.on {
+  fill: var(--bg);
+}
+.sun-lab text.bk {
+  fill: var(--ink);
+}
