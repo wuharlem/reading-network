@@ -7,7 +7,6 @@ BUILT_KEYS = {'mapLanesSub', 'mapSunSub'}
 # words only the personal layer reads; the public page carries them unused until the builder is split up
 PERSONAL_ONLY = {'mine', 'pick', 'myRead', 'status', 'rating', 'fin', 'readLang', 'translator', 'series', 'load', 'diff', 'rec', 'est',
                  'yours', 'recent', 'translated', 'form', 'avg', 'noneHere', 'before', 'editHint', 'localOnly', 'localNote', 'saveFail'}
-BUILT_KEYS |= PERSONAL_ONLY
 
 
 def words(html):
@@ -99,7 +98,8 @@ class BuildTest(unittest.TestCase):
             zh, en, rest = words(html)
             self.assertEqual(set(zh), set(en), mode)
             self.assertEqual(len(zh), len(set(zh)), 'a word is defined twice in ' + mode)
-            unused = [k for k in zh if '"%s"' % k not in rest and k not in BUILT_KEYS]
+            known = BUILT_KEYS | (PERSONAL_ONLY if mode == 'public' else set())
+            unused = [k for k in zh if '"%s"' % k not in rest and k not in known]
             self.assertEqual(unused, [], 'words nothing reads in the %s page' % mode)
 
     def test_unknown_mode_fails(self):
