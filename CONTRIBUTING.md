@@ -19,6 +19,7 @@ git checkout -b fix-something
 python3 -m unittest discover -s tests/unit     # 單元測試
 npm ci                                    # 第一次要裝 Prettier、ESLint、Playwright
 npm run format && npm run lint            # 排版和 ESLint
+npm run test:logic                        # 邏輯測試（只需要 Node 22 以上）
 npx playwright test                       # E2E（用本機的 Chrome，不連外網）
 git commit -am "Fix ..." && git push -u origin fix-something
 # 到 GitHub 開 pull request，等檢查通過再合併
@@ -34,7 +35,7 @@ git commit -am "Fix ..." && git push -u origin fix-something
 - 個人層（我的書）：`src/js/personal.js`。公開模式不載入它，改載入 `personal-stub.js` 裡同名的空函式，所以其他檔可以直接呼叫 `marks()`、`stOf()`；只有個人模式才該出現的東西用 `PRIVATE` 判斷。
 - 放進頁面的字一律過 `esc()`，包含使用者自己打的字和資料裡的字。
 - 地圖：`src/js/maps.js`（共用）、`lanes.js`、`sunburst.js`；找路徑：`src/js/paths.js`；搜尋框：`src/js/search.js`
-- 測試：單元測試在 `tests/unit/`，E2E 在 `tests/e2e/`。
+- 測試：單元測試在 `tests/unit/`，E2E 在 `tests/e2e/`，只算東西、不碰畫面的函式（找路徑、對讀線索這類）在 `tests/logic/`，改了算法要跟著改那裡的預期值。
 - `tools/` 放給使用者處理資料的工具，`scripts/` 放開發和 CI 用的腳本，新的檔照這個分。
 - `src/static/` 放跟頁面一起部署的檔（現在只有 `og.png`）。複製它的是 `.github/workflows/pages.yml`，不是 `build.py`，加新檔要在那裡加一行。
 - 組裝：`src/build.py`。它只把檔案照順序接起來，不改寫內容。加新的 JS 檔要記得寫進它的清單。

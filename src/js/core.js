@@ -17,6 +17,17 @@ const t = (k) => T[L][k];
 const N = new Map(),
   IN = new Map(),
   OUT = new Map();
+/* put a data file into the three maps; a line whose end is not in the file is dropped */
+function takeData(j) {
+  for (const n of j.nodes) N.set(n.id, n);
+  for (const e of j.edges) {
+    if (!N.has(e.source) || !N.has(e.target)) continue;
+    if (!OUT.has(e.source)) OUT.set(e.source, []);
+    OUT.get(e.source).push(e);
+    if (!IN.has(e.target)) IN.set(e.target, []);
+    IN.get(e.target).push(e);
+  }
+}
 const isLin = (x) => x === "influence" || x === "cite" || x === "mention";
 /* a name in the reader's language: the Chinese label, or the original where there is one */
 const name = (n) => (L === "en" && n.original ? n.original : n.label);

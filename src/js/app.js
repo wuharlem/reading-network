@@ -114,14 +114,7 @@ fetch(DATA_URL, { cache: "no-cache" })
     if (!Number.isInteger(format) || format < 1) throw new Error("format");
     if (format > DATA_FORMAT) throw new Error("newer");
     dataVersion = /^\d+\.\d+\.\d+$/.test(j.version) ? j.version : "";
-    for (const n of j.nodes) N.set(n.id, n);
-    for (const e of j.edges) {
-      if (!N.has(e.source) || !N.has(e.target)) continue;
-      if (!OUT.has(e.source)) OUT.set(e.source, []);
-      OUT.get(e.source).push(e);
-      if (!IN.has(e.target)) IN.set(e.target, []);
-      IN.get(e.target).push(e);
-    }
+    takeData(j);
     render();
     bootState();
   })
