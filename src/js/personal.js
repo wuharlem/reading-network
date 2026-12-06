@@ -1,0 +1,79 @@
+/* ---------- personal layer ----------
+   data.json holds the bibliography plus Claude's estimates (loadEst, diff, rec, pickWhy). What the reader sets himself
+   (status, rating, finished, brain/emotion/time/notes, dlang/dform/dpre) lives outside it, one entry per node id: in the database
+   collection "state" where the page runs inside Claude, otherwise in this browser's localStorage. ST is that collection. */
+let ST=new Map(), db=null, localMode=false;
+const LSO="reading-network-overlay-v1";
+const STATUS=["讀完","在讀","擱置","待讀"], ST_EN={"讀完":"Read","在讀":"Reading","擱置":"Paused","待讀":"To read"};
+const tS=s=>L==="en"?ST_EN[s]||s:s;
+const stOf=n=>Object.assign(n.type==="book"?{status:"待讀"}:{},ST.get(n.id)||{});
+const LOADK=["brain","emotion","time","notes"], LOADN={brain:["腦力","Mind"],emotion:["情緒","Feeling"],time:["時段","Time"],notes:["筆記","Notes"]};
+const DIFFK=["lang","form","pre"], DIFFN={lang:["語言","Language"],form:["形式","Form"],pre:["前置","Background"]};
+const ln=x=>x[L==="en"?1:0];
+const LOADO={brain:["低","中","高"],emotion:["低","中","高"],time:["零碎可","要整塊"],notes:["不用記","要記"]}, LV3=["低","中","高"];
+function loadHtml(b,s){ const e=b.loadEst||{}; return LOADK.map(k=>s[k]?esc(ln(LOADN[k])+" "+s[k]):e[k]?'<span class="est">'+esc(ln(LOADN[k])+" "+e[k]+t("est"))+'</span>':"").filter(Boolean).join("・"); }
+function diffHtml(b,s){ const d=b.diff||{}; return DIFFK.map(k=>s["d"+k]?esc(ln(DIFFN[k])+" "+s["d"+k]+t("yours")):d[k]?esc(ln(DIFFN[k])+" "+d[k]):"").filter(Boolean).join("・"); }
+function marks(b,withDate){ if(b.type!=="book") return ""; const s=stOf(b); let h="";
+  if(s.status!=="待讀"||s.rating) h+='<span class="mark'+(s.status==="在讀"?" on":"")+'">'+esc([s.status!=="待讀"?tS(s.status):"",s.rating?"★"+s.rating:"",withDate&&s.finished?s.finished:""].filter(Boolean).join(" "))+'</span>';
+  if(b.byClaude) h+='<span class="mark pick">'+t("pick")+'</span>';
+  return h; }
+const finCmp=(x,y)=>String(stOf(y).finished||"").localeCompare(String(stOf(x).finished||""))||(stOf(y).rating||0)-(stOf(x).rating||0);
+const SHELF=[["mine-reading","在讀"],["mine-paused","擱置"],["mine-done","讀完"],["mine-toread","待讀"],["picks",""]];
+function shelfBooks(key){ const bs=allBooks();
+  if(key==="picks") return bs.filter(b=>b.byClaude).sort((x,y)=>(x.year||9999)-(y.year||9999));
+  const s=SHELF.find(x=>x[0]===key)[1], l=bs.filter(b=>stOf(b).status===s&&!(s==="待讀"&&b.byClaude));
+  return s==="讀完"?l.sort(finCmp):l.sort((x,y)=>(x.year||9999)-(y.year||9999)); }
+const shelfName=x=>x[1]?tS(x[1]):t("pick");
+function shelfTabs(key){ return '<ul class="chips">'+SHELF.map(x=>'<li><a class="chip" href="#'+x[0]+'"'+(x[0]===key?' aria-current="page"':"")+'>'+esc(shelfName(x))+'<span class="count">'+shelfBooks(x[0]).length+'</span></a></li>').join("")+'</ul>'; }
+function shelfPage(key){ const x=SHELF.find(v=>v[0]===key), bs=shelfBooks(key), rated=bs.filter(b=>stOf(b).rating);
+  const avg=key==="mine-done"&&rated.length?t("avg")+" "+(rated.reduce((a,b)=>a+Number(stOf(b).rating),0)/rated.length).toFixed(2):"";
+  return '<div class="head"><a class="back" href="#top">'+t("home")+'</a><span class="kind">'+t("mine")+'</span><h1>'+esc(shelfName(x))+'</h1>'+(avg?'<p class="sub">'+esc(avg)+'</p>':"")+'</div>'+shelfTabs(key)+
+    '<section><h2>'+esc(shelfName(x))+' <span class="count">'+bs.length+'</span></h2>'+(bs.length?'<ul class="books">'+bs.map(b=>bookRow(b,"",true)).join("")+'</ul>':'<p class="hint">'+t("noneHere")+'</p>')+'</section>'; }
+function myHome(){ const reading=shelfBooks("mine-reading"), done=shelfBooks("mine-done").slice(0,6);
+  const col=(cap,l)=>'<div class="col"><span class="cap">'+esc(cap)+'</span>'+(l.length?'<ul class="books">'+l.map(b=>bookRow(b,"",true)).join("")+'</ul>':'<p class="hint">'+t("noneHere")+'</p>')+'</div>';
+  return '<section><h2>'+t("mine")+'</h2>'+shelfTabs("")+'<div class="two">'+col(tS("在讀"),reading)+col(t("recent"),done)+'</div></section>'; }
+function myBook(b){ const s=stOf(b), rows=[], sep=L==="zh"?"、":", ";
+  rows.push([t("status"),'<span class="seg" role="group" aria-label="'+esc(t("status"))+'">'+STATUS.map(v=>'<button type="button" data-st="'+v+'" aria-pressed="'+(s.status===v)+'">'+esc(tS(v))+'</button>').join("")+'</span>']);
+  rows.push([t("rating"),'<input id="my-rating" type="number" inputmode="decimal" min="1" max="5" step="0.5" aria-label="'+esc(t("rating"))+'" value="'+esc(s.rating||"")+'">']);
+  if(s.status==="讀完") rows.push([t("fin"),'<input id="my-fin" type="text" placeholder="2026-12-05" aria-label="'+esc(t("fin"))+'" value="'+esc(s.finished||"")+'">']);
+  if(b.readLang) rows.push([t("readLang"),esc(b.readLang)]);
+  const tr=inn(b.id,"translated"); if(tr.length) rows.push([t("translator"),tr.map(e=>link(N.get(e.source))+(e.note?'<span class="est">（'+esc(e.note)+'）</span>':"")).join(sep)]);
+  if(b.isbn) rows.push(["ISBN",esc(b.isbn)]);
+  if(b.series) rows.push([t("series"),esc(b.series)]);
+  const fm=out(b.id,"form").map(e=>name(N.get(e.target))); if(fm.length) rows.push([t("form"),esc(fm.join(sep))]);
+  const pre=[], e=b.loadEst||{}, d0=b.diff||{};
+  const row=(key,lab,opts,val,soft)=>'<div class="ovrow"><span class="cap">'+esc(lab)+'</span><span class="seg" role="group" aria-label="'+esc(lab)+'">'+opts.map(v=>'<button type="button" data-ov="'+key+'" data-v="'+v+'" class="'+(val===v&&soft?"soft":"")+'" aria-pressed="'+(val===v&&!soft)+'">'+esc(v)+'</button>').join("")+'</span></div>';
+  pre.push([t("load"),LOADK.map(k=>row(k,ln(LOADN[k]),LOADO[k],s[k]||e[k],!s[k])).join("")]);
+  pre.push([t("diff"),DIFFK.map(k=>row("d"+k,ln(DIFFN[k]),LV3,s["d"+k]||d0[k],!s["d"+k])).join("")]);
+  if(b.rec) pre.push([t("rec"),esc(b.rec)+(b.recWhy?'<span class="why" lang="zh-Hant">'+esc(b.recWhy)+'</span>':"")]);
+  const dl=r=>'<dl>'+r.map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+x[1]+'</dd>').join("")+'</dl>';
+  return '<section><h2>'+t("myRead")+'</h2>'+dl(rows)+'</section>'+(pre.length?'<section><h2>'+t("before")+'</h2>'+dl(pre)+'<p class="hint">'+t("editHint")+'</p></section>':""); }
+function note(msg){ const n=$("store-note"); n.hidden=!msg; n.textContent=msg||""; }
+function saveLocal(){ try{ let j=JSON.parse(localStorage.getItem(LSO)||"null")||{}; j.state=[...ST]; localStorage.setItem(LSO,JSON.stringify(j)); }catch(e){} }
+/* empty values are not stored, and an entry left with nothing is removed */
+async function save(id,patch){
+  const o=Object.assign({},ST.get(id)||{},patch);
+  for(const k of Object.keys(o)) if(o[k]===undefined||o[k]===null||o[k]===""||o[k]===false) delete o[k];
+  if(o.status==="待讀") delete o.status; if(o.status!=="讀完") delete o.finished;
+  const has=Object.keys(o).length>0; if(has) ST.set(id,o); else ST.delete(id);
+  first=true; render();
+  if(db){ try{ const ref=db.collection("state").doc(id); if(has) await ref.set(o); else await ref.delete(); note(""); }catch(e){ note(t("saveFail")); } } else saveLocal();
+}
+function curBook(){ const n=N.get(decodeURIComponent((location.hash||"").slice(1))); return n&&n.type==="book"?n:null; }
+$("main").addEventListener("click",ev=>{ const n=curBook(), o=ev.target.closest("button[data-ov]");
+  if(o&&n){ const k=o.dataset.ov, v=o.dataset.v; save(n.id,{[k]:(ST.get(n.id)||{})[k]===v?"":v}).catch(()=>{}); const again=document.querySelector('button[data-ov="'+k+'"][data-v="'+v+'"]'); if(again) again.focus({preventScroll:true}); return; }
+  const b=ev.target.closest("button[data-st]"); if(!b||!n) return; const v=b.dataset.st;
+  save(n.id,{status:v}).catch(()=>{}); const again=document.querySelector('button[data-st="'+v+'"]'); if(again) again.focus({preventScroll:true}); });
+$("main").addEventListener("change",ev=>{ const n=curBook(); if(!n) return;
+  if(ev.target.id==="my-rating"){ const v=Number(ev.target.value); save(n.id,{rating:ev.target.value===""?"":(v>=1&&v<=5?Math.round(v*2)/2:stOf(n).rating||"")}); }
+  if(ev.target.id==="my-fin"){ const v=ev.target.value.trim(); if(v===""||/^\d{4}(-\d{2}(-\d{2})?)?$/.test(v)) save(n.id,{finished:v}); else ev.target.value=stOf(n).finished||""; } });
+function useLocal(why){ localMode=true; try{ const j=JSON.parse(localStorage.getItem(LSO)||"null"); if(j&&j.state) ST=new Map(j.state); }catch(e){} note(t(why||"localNote")); const sn=$("store-note"); if(sn) sn.classList.toggle("pending",!why); first=true; render(); }
+async function bootState(){
+  const c=window.claude; db=c&&c.use?await c.use("db").catch(()=>null):null;
+  if(!db){ useLocal(c&&c.use?"":"localOnly"); return; }
+  const timer=setTimeout(()=>note(t("localNote")),10000);
+  db.collection("state").onSnapshot(snap=>{ clearTimeout(timer); note(""); ST=new Map(snap.docs.map(d=>[d.id,d.data()]));
+    const a=document.activeElement; if(a&&a.tagName==="INPUT"&&$("main").contains(a)) return; /* do not rebuild the page under a field being typed in */
+    first=true; render(); },()=>{ clearTimeout(timer); note(t("localNote")); });
+}
+

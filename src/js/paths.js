@@ -1,4 +1,3 @@
-
 /* ---------- paths (DESIGN.md section 15) ----------
    The cheapest route between any two writers, books, themes or questions, through writing, lineage, themes,
    questions and series. A node many things share costs more, so the route prefers rare links. Nothing here is set by hand. */

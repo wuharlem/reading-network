@@ -1,7 +1,6 @@
-
 /* ---------- maps (DESIGN.md section 12) ----------
    Two pictures, each drawing one kind of thing: "lanes" = writers on a timeline with the lines of influence between them,
-   "sun" = a sunburst of question > theme > book. Both are drawn in maps2.js; this file holds what they share.
+   "sun" = a sunburst of question > theme > book. They are drawn in lanes.js and sunburst.js; this file holds what they share.
    The addresses of two earlier maps (map-lineage, map-books) still lead to the ones that replaced them. */
 const MAPS={"map-lanes":"lanes","map-sun":"sun","map-lineage":"lanes","map-books":"sun"};
 const MAPT={lanes:"mapLanes",sun:"mapSun"};
@@ -24,3 +23,14 @@ function drawMap(kind){
   if(!window.d3){ box.innerHTML='<p class="hint pending">'+t("mapFail")+'</p>'; return; }
   return kind==="lanes"?drawLanes():drawSun();
 }
+
+function langOfAuthor(a){ const c=new Map(); for(const b of booksOf(a.id)) if(b.lang) c.set(b.lang,(c.get(b.lang)||0)+1); let best="",n=0; for(const [k,v] of c) if(v>n){ best=k; n=v; } return best; }
+function yearOfAuthor(a){ let y=Infinity; for(const b of booksOf(a.id)) if(b.year&&b.year<y) y=b.year; if(y===Infinity){ const m=/(-?\d{3,4})/.exec(a.years||""); if(m) y=+m[1]+30; } return y===Infinity?null:y; }
+const ownAuthor=a=>booksOf(a.id).some(b=>stOf(b).status!=="待讀")?1:0;
+/* search inside a map: type a writer or a book, pick one, and the map moves to it and lights it up.
+   opts.items(q) returns [{id, k (kind label), name, o (second line)}]; opts.pick(id) does the moving. The box itself is combobox() in search.js. */
+function mapFind(opts){ const q=$("map-q"); if(q) combobox(q,$("map-q-list"),"mq-o",{items:opts.items,pick:opts.pick,none:v=>t("findNone")(v)}); }
+const fnorm=s=>String(s||"").toLowerCase();
+const fscore=(n,v)=>{ const a=fnorm(name(n)), b=fnorm(n.label), o=fnorm(n.original); return a===v||b===v||o===v?0:a.startsWith(v)||b.startsWith(v)||o.startsWith(v)?1:a.includes(v)||b.includes(v)||o.includes(v)?2:9; };
+/* bring a point of the map into view: scroll the page so it sits in the middle of the window */
+function mapReveal(el){ if(!el) return; const r=el.getBoundingClientRect(); if(r.top<80||r.bottom>innerHeight-40) scrollBy({top:r.top-innerHeight/2,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); }
