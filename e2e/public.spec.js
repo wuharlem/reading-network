@@ -73,6 +73,53 @@ test.describe('public page', () => {
     await expect(page.locator('h1')).toHaveText(node('a-kafka').original);
   });
 
+  test('every page has its own tab title', async ({ page, site }) => {
+    await site.open();
+    await expect(page).toHaveTitle('閱讀網絡');
+    await page.goto('http://rn.test/#a-kafka');
+    await expect(page).toHaveTitle(node('a-kafka').label + ' · 閱讀網絡');
+    await page.goto('http://rn.test/#map-lanes');
+    await expect(page).toHaveTitle(/ · 閱讀網絡$/);
+    await page.locator('#lang-btn').click();
+    await expect(page).toHaveTitle(/ · Reading Network$/);
+  });
+
+  test('footer links to the code, the data and a place to report errors', async ({ page, site }) => {
+    await site.open();
+    const links = page.locator('#foot-links a');
+    await expect(links).toHaveCount(3);
+    await expect(links.nth(0)).toHaveAttribute('href', 'https://github.com/wuharlem/reading-network');
+    await expect(links.nth(0)).toContainText('MIT');
+    await expect(links.nth(1)).toHaveAttribute('href', 'https://github.com/wuharlem/reading-network-data');
+    await expect(links.nth(1)).toContainText('CC BY 4.0');
+    await expect(links.nth(2)).toHaveAttribute('href', 'https://github.com/wuharlem/reading-network-data/issues/new');
+  });
+
+  test('English page shows questions, countries, languages and counts in English', async ({ page, site }) => {
+    await site.open();
+    await page.locator('#lang-btn').click();
+    const motif = data.nodes.find(n => n.type === 'motif' && n.questionEn);
+    const card = page.locator('a.card.ask[href="#' + motif.id + '"]');
+    await expect(card.locator('.q')).toHaveText(motif.questionEn);
+    await expect(card.locator('.q')).toHaveAttribute('lang', 'en');
+    await expect(card.locator('.count')).toHaveText(/^\d+ books?$/);
+    await page.goto('http://rn.test/#' + motif.id);
+    await expect(page.locator('.bigq')).toHaveText(motif.questionEn);
+    await page.goto('http://rn.test/#a-kafka');
+    await expect(page.locator('.head')).toContainText('Austria-Hungary');
+    await expect(page.locator('.head')).not.toContainText('奧匈帝國');
+    await expect(page.locator('main')).toContainText('Notes on each line are in Chinese for now.');
+    await page.goto('http://rn.test/#b-1984');
+    await expect(page.locator('main dl')).toContainText('English');
+    await expect(page.locator('main dl')).not.toContainText('英文');
+    // the Chinese page keeps the Chinese words
+    await page.locator('#lang-btn').click();
+    await expect(page.locator('main dl')).toContainText('英文');
+    await page.goto('http://rn.test/#' + motif.id);
+    await expect(page.locator('.bigq')).toHaveText(motif.question);
+    await expect(page.locator('.bigq')).toHaveAttribute('lang', 'zh-Hant');
+  });
+
   test('an unknown address says the page is missing', async ({ page, site }) => {
     await site.open('a-nobody-here');
     await expect(page.locator('main')).toContainText('找不到');

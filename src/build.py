@@ -3,7 +3,8 @@
 #   personal (alias: private) adds the "my books" layer: reading status, rating and load, kept in the browser's localStorage
 #   data url defaults to "data.json" beside the page; pass a full URL to read the data from somewhere else
 #   maps.js, maps2.js and paths.js must sit beside this file
-import sys, re, json
+#   environment (optional): SITE_URL, SITE_REPO, DATA_REPO, see below
+import sys, re, json, os
 base, out, mode = sys.argv[1:4]
 assert mode in ("personal", "private", "public"), "mode must be personal or public"
 DATA_URL = sys.argv[4] if len(sys.argv) > 4 else "data.json"
@@ -19,7 +20,20 @@ def rep(a, b, count=1):
 def prep(a, b):
     if PRIV: rep(a, b)
 
-prep('<title>閱讀網絡 公開版</title>', '<title>閱讀網絡</title>')
+
+# where the page lives and which repositories its footer points to (all optional, set by the deploy workflow):
+#   SITE_URL  the public address of the page; with it the page gets og:url and og:image (<SITE_URL>og.png)
+#   SITE_REPO, DATA_REPO  "owner/name" on GitHub; default to the original project's repositories
+def gh(v, default):
+    v = os.environ.get(v, '').strip() or default
+    assert re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', v), 'not an owner/name repository: ' + v
+    return 'https://github.com/' + v
+SITE_URL = os.environ.get('SITE_URL', '').strip()
+assert not SITE_URL or re.fullmatch(r'https://[A-Za-z0-9._~/%-]+', SITE_URL), 'SITE_URL must be an https address'
+if SITE_URL and not SITE_URL.endswith('/'): SITE_URL += '/'
+rep('<!--SITE_META-->\n', '<meta property="og:url" content="%s">\n<meta property="og:image" content="%sog.png">\n' % (SITE_URL, SITE_URL) if SITE_URL else '')
+rep('const REPO="https://github.com/wuharlem/reading-network", DATA_REPO="https://github.com/wuharlem/reading-network-data";',
+    'const REPO=%s, DATA_REPO=%s;' % (json.dumps(gh('SITE_REPO', 'wuharlem/reading-network')), json.dumps(gh('DATA_REPO', 'wuharlem/reading-network-data'))))
 
 CSS = r'''
 /* ---- personal layer (private page only; see DESIGN.md section 10) ---- */

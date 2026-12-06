@@ -9,7 +9,7 @@ NODE_FIELDS = {
     'book': {'label', 'original', 'year', 'lang', 'source'},
     'author': {'label', 'original', 'country', 'years', 'source'},
     'theme': {'label', 'original'},
-    'motif': {'label', 'original', 'question'},
+    'motif': {'label', 'original', 'question', 'questionEn'},
     'field': {'label', 'original', 'level'},
     'award': {'label', 'original'},
 }
@@ -37,6 +37,8 @@ def check_public(test, data):
             test.assertIsInstance(n['year'], int, n['id'])
         for url in n.get('source', []):
             test.assertRegex(url, r'^https?://', n['id'])
+    used = {x for e in data['edges'] for x in (e['source'], e['target'])}
+    test.assertFalse(sorted(set(nodes) - used), 'nodes with no line at all')
     for e in data['edges']:
         where = '%s %s > %s' % (e['type'], e['source'], e['target'])
         test.assertIn(e['type'], EDGE_FIELDS, where)
@@ -62,6 +64,11 @@ class SampleDataTest(unittest.TestCase):
         for e in load(SAMPLE)['edges']:
             if e['type'] == 'influence':
                 self.assertTrue(e.get('ref'), '%s > %s' % (e['source'], e['target']))
+
+    def test_sample_questions_come_in_english_too(self):
+        for n in load(SAMPLE)['nodes']:
+            if n['type'] == 'motif':
+                self.assertTrue(n.get('questionEn'), n['id'])
 
     def test_sample_has_every_kind_of_node(self):
         self.assertEqual({n['type'] for n in load(SAMPLE)['nodes']}, set(NODE_FIELDS))
@@ -114,8 +121,21 @@ class MakePublicDataTest(unittest.TestCase):
 
     def test_personal_node_and_edge_types_are_dropped(self):
         data = self.cut()
-        self.assertEqual({n['id'] for n in data['nodes']}, {'a-one', 'a-two', 'a-tr', 'b-one', 't-one', 'm-one'})
+        self.assertEqual({n['id'] for n in data['nodes']}, {'a-one', 'a-two', 'b-one', 't-one', 'm-one'})
         self.assertEqual({e['type'] for e in data['edges']}, {'wrote', 'theme', 'motif', 'influence'})
+
+    def test_nodes_left_without_a_line_are_dropped(self):
+        # a-tr only had a private "translated" line: once that is cut, the translator must not stay behind as an empty writer
+        data = self.cut()
+        self.assertNotIn('a-tr', {n['id'] for n in data['nodes']})
+        self.assertNotIn('譯者', json.dumps(data, ensure_ascii=False))
+
+    def test_english_question_survives(self):
+        full = json.loads(json.dumps(FULL))
+        next(n for n in full['nodes'] if n['id'] == 'm-one')['questionEn'] = 'Why?'
+        out = dump({})
+        self.assertEqual(run(PUBLIC, dump(full), out).returncode, 0)
+        self.assertEqual(next(n for n in load(out)['nodes'] if n['id'] == 'm-one')['questionEn'], 'Why?')
 
     def test_hidden_nodes_and_their_edges_are_dropped(self):
         data = self.cut()

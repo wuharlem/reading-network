@@ -6,14 +6,16 @@ BASE = os.path.join(ROOT, 'src', 'base.html')
 SAMPLE = os.path.join(ROOT, 'data', 'sample', 'data.json')
 
 
-def run(script, *args):
-    """Runs one of the repo's scripts and returns the finished process."""
-    return subprocess.run([sys.executable, '-I', script, *args], capture_output=True, text=True)
+def run(script, *args, env=None):
+    """Runs one of the repo's scripts and returns the finished process. env adds to (or, with None values, removes from) the environment."""
+    full = {k: v for k, v in os.environ.items() if k not in ('SITE_URL', 'SITE_REPO', 'DATA_REPO')}
+    full.update(env or {})
+    return subprocess.run([sys.executable, '-I', script, *args], capture_output=True, text=True, env=full)
 
 
-def build(mode, *extra):
+def build(mode, *extra, env=None):
     out = tempfile.mkdtemp()
-    p = run(BUILD, BASE, out, mode, *extra)
+    p = run(BUILD, BASE, out, mode, *extra, env=env)
     page = os.path.join(out, 'index.html')
     if not os.path.exists(page):
         return p, None
