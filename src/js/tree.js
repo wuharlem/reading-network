@@ -11,13 +11,14 @@ function treeSvg(id) {
     TOP = 40,
     BOT = 18;
   /* one mark per person on each side: someone who is both one and two steps away stays in the near column and gets an arc to the
-     neighbour instead of a second mark, and a name two branches share is drawn once with a line from each */
+     neighbour instead of a second mark, and a name two branches share is listed under the first of them and counted in the other's +n
+     (the lists under the picture show it under both) */
   const side = (list, next) => {
     const seen = new Set([id]),
       l = list.filter((x) => !seen.has(x.o.id) && seen.add(x.o.id)),
       near = new Set(l.map((x) => x.o.id)),
       put = new Map();
-    const out = l.map((x) => ({ o: x.o, dash: x.e.type !== "influence", kids: [], more: 0, sib: [], extra: [] }));
+    const out = l.map((x) => ({ o: x.o, dash: x.e.type !== "influence", kids: [], more: 0, sib: [] }));
     out.forEach((b) => {
       const k2 = new Set();
       for (const k of next(b.o.id)) {

@@ -1,27 +1,34 @@
 /* ---------- pages ---------- */
 /* the longest run of author-to-author influence lines: a true sample of what the page holds, shown on the start page */
 function longestChain() {
+  /* a chain never visits a writer twice. What was found below a writer is kept for reuse only when no loop cut the search short there:
+     a result cut by a loop depends on where the search came from */
   const memo = new Map(),
     on = new Set();
   const go = (id) => {
-    if (memo.has(id)) return memo.get(id);
-    if (on.has(id)) return [id];
+    if (memo.has(id)) return { c: memo.get(id), cut: false };
     on.add(id);
-    let best = [];
+    let best = [],
+      cut = false;
     for (const e of out(id, "influence")) {
       if (N.get(e.target).type !== "author") continue;
-      const c = go(e.target);
-      if (c.length > best.length && !c.includes(id)) best = c;
+      if (on.has(e.target)) {
+        cut = true;
+        continue;
+      }
+      const r = go(e.target);
+      if (r.cut) cut = true;
+      if (r.c.length > best.length) best = r.c;
     }
     on.delete(id);
-    const r = [id].concat(best);
-    memo.set(id, r);
-    return r;
+    const c = [id].concat(best);
+    if (!cut) memo.set(id, c);
+    return { c, cut };
   };
   let best = [];
   for (const n of N.values())
     if (n.type === "author") {
-      const c = go(n.id);
+      const c = go(n.id).c;
       if (c.length > best.length) best = c;
     }
   return best.slice(0, 6).map((id) => N.get(id));
@@ -180,10 +187,24 @@ function authorPage(a) {
       : "")
   );
 }
+const themesOf = (id) => out(id, "theme").map((e) => N.get(e.target));
+/* the questions a book's themes lead to (only those that are worded as a question) */
+function questionsOf(th) {
+  const ms = new Map();
+  for (const x of th)
+    for (const e of out(x.id, "motif")) {
+      const q = N.get(e.target);
+      if (q.question) ms.set(q.id, q);
+    }
+  return ms;
+}
 /* reading-alongside clues, worked out from the network: a theme two or three books share counts for more than one thirty books share;
    a shared question (motif) counts half; a line of influence between the two books counts 1 (cite .5, mention .25), one between their writers .5.
    Books by the same writer or in the same series are left out. */
-function alongside(b, au, th, ms) {
+function alongside(b) {
+  const au = authorsOf(b.id),
+    th = themesOf(b.id),
+    ms = questionsOf(th);
   const sc = new Map(),
     get = (id) => {
       let o = sc.get(id);
@@ -241,7 +262,7 @@ function alongside(b, au, th, ms) {
 }
 function bookPage(b) {
   const au = authorsOf(b.id),
-    th = out(b.id, "theme").map((e) => N.get(e.target)),
+    th = themesOf(b.id),
     fields = out(b.id, "field").map((e) => name(N.get(e.target)));
   const aw = out(b.id, "award")
     .map((e) => name(N.get(e.target)) + (e.note ? " " + e.note : ""))
@@ -252,18 +273,13 @@ function bookPage(b) {
         ),
       ),
     );
-  const ms = new Map();
-  for (const x of th)
-    for (const e of out(x.id, "motif")) {
-      const m = N.get(e.target);
-      if (m.question) ms.set(m.id, m);
-    }
+  const ms = questionsOf(th);
   const rows = [];
   if (b.year) rows.push([t("year"), b.year]);
   if (b.lang) rows.push([t("lang"), lg(b.lang)]);
   if (fields.length) rows.push([t("field"), fields.join(L === "zh" ? "、" : ", ")]);
   if (aw.length) rows.push([t("award"), aw.join(L === "zh" ? "；" : "; ")]);
-  const near = alongside(b, au, th, ms);
+  const near = alongside(b);
   const lchip = (e) => '<li class="chip asp">' + esc(name(N.get(e.source)) + " → " + name(N.get(e.target))) + "</li>";
   const lin = ups(b.id).concat(downs(b.id));
   let h = head(

@@ -3,6 +3,11 @@
 程式的版號照 [Semantic Versioning](https://semver.org/lang/zh-TW/)：改了資料格式或建置指令而且舊的不能用，升第一碼（1.0.0 之前升第二碼）；加功能升第二碼；修 bug 升第三碼。
 版號寫在 `package.json`。合併到 `main` 時，如果這個版號還沒發過，GitHub Actions 會自動打 tag、發 Release，內容就是下面那一節。資料有自己的版號，見 [reading-network-data](https://github.com/wuharlem/reading-network-data)。
 
+## v0.1.1 (2026-12-06)
+
+- 修正：影響線有迴圈時，首頁的最長影響鏈會因為資料檔裡作者的順序不同而少算，現在不會了。
+- 新增邏輯測試 `tests/logic/`（`npm run test:logic`，需要 Node 22 以上）：找路徑、對讀線索、最長影響鏈、譜系圖的算法不用開瀏覽器就能測。
+
 ## v0.1.0 (2026-12-06)
 
 第一個有版號的版本。

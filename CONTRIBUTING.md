@@ -19,7 +19,7 @@ git checkout -b fix-something
 python3 -m unittest discover -s tests/unit     # 單元測試
 npm ci                                    # 第一次要裝 Prettier、ESLint、Playwright
 npm run format && npm run lint            # 排版和 ESLint
-npm run test:logic                        # 邏輯測試（只需要 Node）
+npm run test:logic                        # 邏輯測試（只需要 Node 22 以上）
 npx playwright test                       # E2E（用本機的 Chrome，不連外網）
 git commit -am "Fix ..." && git push -u origin fix-something
 # 到 GitHub 開 pull request，等檢查通過再合併

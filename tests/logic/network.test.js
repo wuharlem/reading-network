@@ -2,15 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { network, author, book, theme, motif } = require("./load.js");
 
-const near = (p, id) => {
-  const b = p.N.get(id),
-    au = p.authorsOf(id),
-    th = (p.OUT.get(id) || []).filter((e) => e.type === "theme").map((e) => p.N.get(e.target)),
-    ms = new Map();
-  for (const x of th)
-    for (const e of (p.OUT.get(x.id) || []).filter((e) => e.type === "motif")) ms.set(e.target, p.N.get(e.target));
-  return p.alongside(b, au, th, ms);
-};
+const near = (p, id) => p.alongside(p.N.get(id));
 const score = (list, id) => (list.find((x) => x.b.id === id) || { s: 0 }).s;
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + " is not " + b);
 
@@ -57,6 +49,16 @@ test("reading alongside: a shared question counts half of what a shared theme wo
   const list = near(p, "b");
   close(score(list, "o"), 0.5 / Math.log(3));
   assert.deepEqual([...list[0].ms.map((m) => m.id)], ["q"]);
+});
+
+test("reading alongside: a theme's note that is not worded as a question does not count", () => {
+  const p = network({ b: book(), o: book(), t1: theme(), t2: theme(), q: { type: "motif" } }, [
+    "theme b t1",
+    "theme o t2",
+    "motif t1 q",
+    "motif t2 q",
+  ]);
+  assert.equal(near(p, "b").length, 0);
 });
 
 test("reading alongside: lines between the books count 1, 0.5 and 0.25; a line between their writers 0.5", () => {
@@ -111,6 +113,27 @@ test("the longest chain follows writer-to-writer influence only and shows at mos
     ],
     ["w0", "w1", "w2", "w3", "w4", "w5"],
   );
+});
+
+test("the longest chain is the same whatever order the file lists the writers in, loop or not", () => {
+  const edges = ["influence x a", "influence a b", "influence b a"];
+  for (const order of [
+    ["x", "a", "b"],
+    ["b", "a", "x"],
+    ["a", "b", "x"],
+  ]) {
+    const nodes = {};
+    for (const id of order) nodes[id] = author();
+    assert.deepEqual(
+      [
+        ...network(nodes, edges)
+          .longestChain()
+          .map((n) => n.id),
+      ],
+      ["x", "a", "b"],
+      order.join(" "),
+    );
+  }
 });
 
 test("the longest chain ends on a loop instead of going round it", () => {
@@ -186,4 +209,16 @@ test("the lineage picture: each person is drawn once per side, and a branch show
   assert.equal(links(svg, "g2"), 1);
   assert.equal(links(svg, "dn"), 2);
   assert.ok(!svg.includes('href="#me"'), "the writer's own box is not a link to the same page");
+});
+
+test("the lineage picture: a name two branches share is listed under the first and counted under the other", () => {
+  const p = network({ me: author(), u1: author(), u2: author(), s: author() }, [
+    "influence u1 me",
+    "influence u2 me",
+    "influence s u1",
+    "influence s u2",
+  ]);
+  const svg = p.treeSvg("me");
+  assert.equal(links(svg, "s"), 1);
+  assert.match(svg, /<text class="more"[^>]*>\+1</);
 });

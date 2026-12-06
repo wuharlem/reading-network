@@ -60,7 +60,7 @@ python3 -I src/build.py <輸出資料夾> personal|public [資料網址]
 
 ```
 python3 -m unittest discover -s tests/unit    # 單元測試：產生器、切公開層、範例資料格式（只需要 Python）
-npm run test:logic                       # 邏輯測試：找路徑、對讀線索、譜系圖怎麼算（只需要 Node，不用瀏覽器）
+npm run test:logic                       # 邏輯測試：找路徑、對讀線索、譜系圖怎麼算（只需要 Node 22 以上，不用瀏覽器）
 npm ci && npx playwright test            # E2E：用本機的 Chrome 跑建好的頁面，不連外網
 npm run lint                             # 排版（Prettier）和 ESLint；npm run format 會自動排好
 ```
@@ -143,7 +143,7 @@ There is no import tool yet: the data file is written by hand or by your own scr
 
 ```
 python3 -m unittest discover -s tests/unit    # unit tests, Python only
-npm run test:logic                       # how routes, reading-alongside clues and the lineage picture are worked out; Node only
+npm run test:logic                       # how routes, reading-alongside clues and the lineage picture are worked out; Node 22 or later only
 npm ci && npx playwright test            # end-to-end, local Chrome, no network
 ```
 

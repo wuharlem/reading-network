@@ -1,6 +1,8 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { network, author, book, theme, motif } = require("./load.js");
+const fs = require("node:fs");
+const path = require("node:path");
+const { network, author, book, theme, motif, FILES, NEEDS_A_PAGE, buildOrder } = require("./load.js");
 
 /* what the page hands back was made in its own world, so copy it into plain arrays before comparing */
 const ids = (steps) => Array.from(steps, (s) => s.to);
@@ -114,4 +116,11 @@ test("a name typed into the route boxes finds its node, the full choice first", 
   assert.equal(p.byPick(" 卡繆 ").id, "a");
   assert.equal(p.byPick("沒有這個名字"), null);
   assert.equal(p.byPick(""), null);
+});
+
+test("these tests run every file of the page except the ones known to need a page", () => {
+  const all = fs.readdirSync(path.join(__dirname, "..", "..", "src", "js")).filter((f) => f.endsWith(".js"));
+  const personal = ["i18n-personal.js", "personal.js"];
+  assert.deepEqual([...FILES, ...NEEDS_A_PAGE, ...personal].sort(), all.sort());
+  for (const f of NEEDS_A_PAGE) assert.ok(buildOrder().includes(f), f + " is no longer in build.py");
 });

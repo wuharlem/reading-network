@@ -1,14 +1,17 @@
 {
   "name": "reading-network",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test:unit": "python3 -m unittest discover -s tests/unit",
     "test:logic": "node --test \"tests/logic/*.test.js\"",
     "test:e2e": "playwright test",
-    "lint": "prettier --check \"src/js/*.js\" \"src/css/*.css\" && node scripts/lint.js",
-    "format": "prettier --write \"src/js/*.js\" \"src/css/*.css\"",
+    "lint": "prettier --check \"src/js/*.js\" \"src/css/*.css\" \"tests/logic/*.js\" && eslint tests/logic && node scripts/lint.js",
+    "format": "prettier --write \"src/js/*.js\" \"src/css/*.css\" \"tests/logic/*.js\"",
     "test": "npm run test:unit && npm run test:logic && npm run test:e2e"
   },
   "devDependencies": {

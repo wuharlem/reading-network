@@ -17,4 +17,9 @@ module.exports = [
       "no-empty": ["error", { allowEmptyCatch: true }],
     },
   },
+  /* the logic tests are ordinary Node files */
+  {
+    files: ["tests/logic/*.js"],
+    languageOptions: { sourceType: "commonjs", globals: { ...globals.node } },
+  },
 ];
