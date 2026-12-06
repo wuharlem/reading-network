@@ -28,7 +28,7 @@ jobs:
           DATA_REPO: ${{ vars.DATA_REPO || (github.repository == 'wuharlem/reading-network' && 'wuharlem/reading-network-data') || github.repository }}
         run: |
           mkdir -p _site
-          cp docs/img/og.png _site/og.png
+          cp src/static/og.png _site/og.png
           if [ -n "$DATA_URL" ]; then
             python3 -I src/build.py _site "$MODE" "$DATA_URL"
           else

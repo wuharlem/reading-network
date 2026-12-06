@@ -145,9 +145,9 @@ class BuildTest(unittest.TestCase):
     def test_every_source_file_is_in_the_page(self):
         _, html = build('personal')
         for f in os.listdir(JS):
-            if f.endswith('.js') and f != 'public.js':
+            if f.endswith('.js') and f != 'personal-stub.js':
                 self.assertIn('/* ===== %s ===== */' % f, html)
-        self.assertIn('/* ===== public.js ===== */', build('public')[1])
+        self.assertIn('/* ===== personal-stub.js ===== */', build('public')[1])
         self.assertNotIn('{{', html)
 
     def copy_of_src(self):
@@ -209,6 +209,23 @@ class BuildTest(unittest.TestCase):
 
     def test_build_is_deterministic(self):
         self.assertEqual(build('public')[1], build('public')[1])
+
+    def test_files_the_workflows_and_scripts_name_exist(self):
+        """A file moved without its workflow would only fail at the next deploy or release, after the merge."""
+        root = os.path.join(SRC, '..')
+        named = set()
+        for folder, pattern in (('.github/workflows', r'(?:cp|python3 -I|node) ((?:src|scripts|tools|data|tests)/[\w./-]+)'),):
+            for name in os.listdir(os.path.join(root, folder)):
+                with open(os.path.join(root, folder, name), encoding='utf-8') as f:
+                    named.update(re.findall(pattern, f.read()))
+        with open(os.path.join(root, 'package.json'), encoding='utf-8') as f:
+            named.update(re.findall(r'(?:node|-s) ((?:scripts|tools|tests)/[\w./-]+)', f.read()))
+        self.assertIn('src/static/og.png', named)
+        self.assertIn('scripts/release_notes.py', named)
+        self.assertIn('scripts/lint.js', named)
+        self.assertIn('tests/unit', named)
+        for path in sorted(named):
+            self.assertTrue(os.path.exists(os.path.join(root, path)), path + ' is named but does not exist')
 
 
 if __name__ == '__main__':

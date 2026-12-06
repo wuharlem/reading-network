@@ -1,5 +1,5 @@
 // Checks the page's script the way the browser gets it: builds both modes, takes the script out of each page and runs ESLint on it.
-// usage: node tools/lint.js
+// usage: node scripts/lint.js
 const { execFileSync } = require("child_process");
 const fs = require("fs");
 const os = require("os");

@@ -59,13 +59,13 @@ python3 -I src/build.py <輸出資料夾> personal|public [資料網址]
 ## 測試 Tests
 
 ```
-python3 -m unittest discover -s tests    # 單元測試：產生器、切公開層、範例資料格式（只需要 Python）
+python3 -m unittest discover -s tests/unit    # 單元測試：產生器、切公開層、範例資料格式（只需要 Python）
 npm ci && npx playwright test            # E2E：用本機的 Chrome 跑建好的頁面，不連外網
 npm run lint                             # 排版（Prettier）和 ESLint；npm run format 會自動排好
 ```
 
-- `tests/`：`build.py` 兩種模式與資料網址、`make_public_data.py` 會不會漏出個人欄位、`make_sample.py`、範例資料是否符合 [docs/DATA.md](docs/DATA.md)。
-- `e2e/`：搜尋、作者頁、書頁、語言切換、兩張地圖、找路徑、資料載入失敗；個人模式的狀態、評分、讀完日期、負擔有沒有存進 localStorage，以及這些資料不會送出瀏覽器。
+- `tests/unit/`：`build.py` 兩種模式與資料網址、`make_public_data.py` 會不會漏出個人欄位、`make_sample.py`、範例資料是否符合 [docs/DATA.md](docs/DATA.md)。
+- `tests/e2e/`：搜尋、作者頁、書頁、語言切換、兩張地圖、找路徑、資料載入失敗；個人模式的狀態、評分、讀完日期、負擔有沒有存進 localStorage，以及這些資料不會送出瀏覽器。
 
 每次 push 和 PR 都會在 GitHub Actions 跑一次。修改請走 feature branch 和 pull request，檢查通過才合併，見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
@@ -80,27 +80,26 @@ npm run lint                             # 排版（Prettier）和 ESLint；npm 
 | 路徑 | 內容 |
 |---|---|
 | `src/page.html` | 頁面的骨架：`<head>`、頁首頁尾，樣式和程式各留一個位置 |
-| `src/css/` | 樣式：`base.css` 版面，`personal.css` 導覽列和個人層，`maps.css`、`paths.css` |
+| `src/css/` | 樣式：`base.css` 版面和導覽列，`personal.css` 個人層的標記和選項，`maps.css`、`paths.css` |
 | `src/js/core.js` | 資料、名稱、語言這些大家共用的基本函式 |
 | `src/js/i18n.js`、`i18n-personal.js` | 所有介面文字，中英各一份，一行一個 |
 | `src/js/pages.js`、`tree.js` | 首頁、作者頁、書頁、主題頁、問題頁；作者頁的譜系圖 |
 | `src/js/maps.js`、`lanes.js`、`sunburst.js` | 地圖共用的部分、譜系時間軸、主題旭日圖 |
 | `src/js/paths.js`、`search.js` | 找路徑；搜尋框 |
-| `src/js/personal.js`、`public.js` | 個人層（我的書）；公開模式用來頂替它的空函式 |
+| `src/js/personal.js`、`personal-stub.js` | 個人層（我的書）；公開模式用來頂替它的空函式 |
 | `src/js/app.js` | 路由、語言切換、載入資料 |
 | `src/build.py` | 把上面這些照順序放進 `page.html`，產生一個 `index.html`；兩種模式只差在拿哪些檔 |
-| `tools/lint.js` | 對組好的程式跑 ESLint |
 | `data/format.json` | 資料格式，程式讀的那一份（說明在 `docs/DATA.md`） |
-| `tools/release_notes.py` | 從 `CHANGELOG.md` 取出某一版的說明，發 Release 用 |
-| `tools/make_public_data.py` | 從帶個人欄位的資料切出公開層 |
-| `tools/make_sample.py` | 從公開資料切一份小範例 |
-| `tests/` | 單元測試（Python unittest） |
-| `e2e/` | 端到端測試（Playwright） |
+| `src/static/` | 跟頁面一起部署的檔：分享連結時的預覽圖 `og.png` |
+| `tools/` | 給你處理資料用的：`make_public_data.py` 從帶個人欄位的資料切出公開層，`make_sample.py` 從公開資料切一份小範例 |
+| `scripts/` | 開發和 CI 用的：`lint.js` 對組好的程式跑 ESLint，`release_notes.py` 從 `CHANGELOG.md` 取出某一版的說明 |
+| `tests/unit/` | 單元測試（Python unittest） |
+| `tests/e2e/` | 端到端測試（Playwright） |
 | `data/sample/` | 範例資料 |
 | `docs/DATA.md` | 資料格式 |
 | `docs/METHOD.md` | 資料怎麼查證 |
 | `docs/DESIGN.md` | 視覺與互動的設計規範 |
-| `docs/img/` | README 的截圖，和分享連結時的預覽圖 `og.png` |
+| `docs/img/` | README 的截圖 |
 
 頁面在瀏覽器裡會從 CDN 載入 d3 7.9.0 和 Google Fonts。
 
@@ -140,7 +139,7 @@ There is no import tool yet: the data file is written by hand or by your own scr
 ### Tests and contributing
 
 ```
-python3 -m unittest discover -s tests    # unit tests, Python only
+python3 -m unittest discover -s tests/unit    # unit tests, Python only
 npm ci && npx playwright test            # end-to-end, local Chrome, no network
 ```
 

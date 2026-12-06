@@ -1,6 +1,6 @@
 import json, os, subprocess, sys, tempfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUILD = os.path.join(ROOT, 'src', 'build.py')
 SRC = os.path.join(ROOT, 'src')
 SAMPLE = os.path.join(ROOT, 'data', 'sample', 'data.json')

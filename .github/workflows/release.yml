@@ -19,7 +19,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(python3 -I tools/release_notes.py --version)
+          version=$(python3 -I scripts/release_notes.py --version)
           # only "there is no such release" (404) means go ahead; any other failure stops here with its message
           if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" --silent 2> problem.txt; then
             echo "v$version is already released"
@@ -29,5 +29,5 @@ jobs:
             cat problem.txt
             exit 1
           fi
-          python3 -I tools/release_notes.py "$version" > notes.md
+          python3 -I scripts/release_notes.py "$version" > notes.md
           gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file notes.md

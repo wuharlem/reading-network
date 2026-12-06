@@ -1,10 +1,10 @@
 import json, os, re, sys, unittest
 from helpers import ROOT, run
 
-sys.path.insert(0, os.path.join(ROOT, 'tools'))
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from release_notes import notes  # noqa: E402
 
-TOOL = os.path.join(ROOT, 'tools', 'release_notes.py')
+TOOL = os.path.join(ROOT, 'scripts', 'release_notes.py')
 
 
 def read(name):
