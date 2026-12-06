@@ -52,7 +52,7 @@ python3 -I src/build.py <輸出資料夾> personal|public [資料網址]
 
 沒設 `DATA_URL` 時，部署出來的是 `data/sample` 的範例。
 
-頁尾的「程式」連結會指向你的 fork，「資料」和「回報錯誤」預設也指向你的 fork；資料放在另一個 repo 的話，再加一個變數 `DATA_REPO`（寫成 `owner/name`）。自己在本機建的時候，同樣的設定用環境變數 `SITE_REPO`、`DATA_REPO`、`SITE_URL`（網站的網址，分享預覽圖要用）傳給 `build.py`。
+頁尾的「程式」連結會指向你的 fork，「資料」和「回報錯誤」預設也指向你的 fork；資料放在另一個 repo 的話，再加一個變數 `DATA_REPO`（寫成 `owner/name`）；頁尾的資料版號也是連到這個 repo 的 Release，所以設了 `DATA_URL` 就要一起設它。自己在本機建的時候，同樣的設定用環境變數 `SITE_REPO`、`DATA_REPO`、`SITE_URL`（網站的網址，分享預覽圖要用）傳給 `build.py`。
 
 個人的閱讀狀態、評分、筆記不要放進公開的 `data.json`。如果你手上的資料混了個人欄位，先用 `tools/make_public_data.py` 切出公開層。
 
@@ -69,6 +69,12 @@ npm run lint                             # 排版（Prettier）和 ESLint；npm 
 
 每次 push 和 PR 都會在 GitHub Actions 跑一次。修改請走 feature branch 和 pull request，檢查通過才合併，見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
+## 版號 Versions
+
+- 程式的版號在 `package.json`，紀錄在 [CHANGELOG.md](CHANGELOG.md)。合併到 `main` 時如果版號是新的，會自動打 tag、發 GitHub Release。
+- 資料有自己的版號（`data.json` 的 `version`），在資料 repo 發 Release。
+- 網站頁尾會顯示三樣東西：程式版號、部署的 commit、資料版號。回報問題時附上這一行就知道是哪一版。
+
 ## 檔案 Layout
 
 | 路徑 | 內容 |
@@ -84,6 +90,8 @@ npm run lint                             # 排版（Prettier）和 ESLint；npm 
 | `src/js/app.js` | 路由、語言切換、載入資料 |
 | `src/build.py` | 把上面這些照順序放進 `page.html`，產生一個 `index.html`；兩種模式只差在拿哪些檔 |
 | `tools/lint.js` | 對組好的程式跑 ESLint |
+| `data/format.json` | 資料格式，程式讀的那一份（說明在 `docs/DATA.md`） |
+| `tools/release_notes.py` | 從 `CHANGELOG.md` 取出某一版的說明，發 Release 用 |
 | `tools/make_public_data.py` | 從帶個人欄位的資料切出公開層 |
 | `tools/make_sample.py` | 從公開資料切一份小範例 |
 | `tests/` | 單元測試（Python unittest） |

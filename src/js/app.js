@@ -1,6 +1,18 @@
 /* ---------- the page itself: which view an address shows, the language switch, loading the data ---------- */
 const SB = document.querySelector(".search");
-let first = true;
+let first = true,
+  dataVersion = "";
+/* which code and which data this is: the released version of each, and the commit the page was built from */
+function drawVersion() {
+  const ext = (href, text) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(text) + "</a>";
+  $("foot-version").innerHTML = [
+    ext(REPO + "/releases/tag/v" + VERSION, t("code") + " v" + VERSION) +
+      (COMMIT ? " (" + ext(REPO + "/commit/" + COMMIT, COMMIT.slice(0, 7)) + ")" : ""),
+    dataVersion ? ext(DATA_REPO + "/releases/tag/v" + dataVersion, t("data") + " v" + dataVersion) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 function render() {
   let id = hashId();
   if (id === "main") id = "";
@@ -21,6 +33,7 @@ function render() {
     .filter((x) => x[0])
     .map((x) => '<a href="' + esc(x[0]) + '" target="_blank" rel="noopener">' + esc(x[1]) + "</a>")
     .join(" · ");
+  drawVersion();
   $("lang-btn").parentNode.insertBefore(SB, $("lang-btn")); /* back to the header before the page is rebuilt */
   const shelf = SHELF.some((x) => x[0] === id);
   $("nav").innerHTML =
@@ -95,6 +108,12 @@ fetch(DATA_URL, { cache: "no-cache" })
     return r.json();
   })
   .then((j) => {
+    /* a data file that does not say its format is format 1; one newer than this page knows is not guessed at,
+       and neither is one whose format is not a whole number */
+    const format = j.format === undefined ? 1 : j.format;
+    if (!Number.isInteger(format) || format < 1) throw new Error("format");
+    if (format > DATA_FORMAT) throw new Error("newer");
+    dataVersion = /^\d+\.\d+\.\d+$/.test(j.version) ? j.version : "";
     for (const n of j.nodes) N.set(n.id, n);
     for (const e of j.edges) {
       if (!N.has(e.source) || !N.has(e.target)) continue;
@@ -106,6 +125,7 @@ fetch(DATA_URL, { cache: "no-cache" })
     render();
     bootState();
   })
-  .catch(() => {
-    $("boot").textContent = t("loadFail");
+  .catch((err) => {
+    $("boot").textContent = t(err && err.message === "newer" ? "dataNewer" : "loadFail");
+    drawVersion(); /* a reader reporting this needs to say which page they have */
   });

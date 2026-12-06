@@ -8,7 +8,7 @@ SAMPLE = os.path.join(ROOT, 'data', 'sample', 'data.json')
 
 def run(script, *args, env=None):
     """Runs one of the repo's scripts and returns the finished process. env adds to (or, with None values, removes from) the environment."""
-    full = {k: v for k, v in os.environ.items() if k not in ('SITE_URL', 'SITE_REPO', 'DATA_REPO')}
+    full = {k: v for k, v in os.environ.items() if k not in ('SITE_URL', 'SITE_REPO', 'DATA_REPO', 'BUILD_COMMIT')}
     full.update(env or {})
     return subprocess.run([sys.executable, '-I', script, *args], capture_output=True, text=True, env=full)
 

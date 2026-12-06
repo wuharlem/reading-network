@@ -1,0 +1,33 @@
+name: Release
+# When a merge to main carries a version in package.json that has no release yet, tag it and publish a GitHub Release
+# with that version's section of CHANGELOG.md. Nothing happens on merges that leave the version alone.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+# one at a time, in the order of the merges: two runs side by side could both decide to release, and tag the wrong commit
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release the version in package.json if it is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -I tools/release_notes.py --version)
+          # only "there is no such release" (404) means go ahead; any other failure stops here with its message
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" --silent 2> problem.txt; then
+            echo "v$version is already released"
+            exit 0
+          fi
+          if ! grep -q "HTTP 404" problem.txt; then
+            cat problem.txt
+            exit 1
+          fi
+          python3 -I tools/release_notes.py "$version" > notes.md
+          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file notes.md

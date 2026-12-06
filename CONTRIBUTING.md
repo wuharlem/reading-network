@@ -5,7 +5,9 @@
 1. **不直接推到 `main`**。每次修改都開一個 feature branch，再發 pull request。
 2. **CI 全部通過才能合併**。`Tests` workflow 的 `unit` 和 `e2e` 兩個檢查（`e2e` 裡面會先跑排版和 ESLint）有一個是紅的就不合併，先修好。不可以為了讓它變綠而跳過或刪掉測試。
 3. **改程式要一起改測試**。新功能加測試，修 bug 先加一個會失敗的測試。
-4. **不放個人資料**。閱讀狀態、評分、筆記、私人的 `data.json` 都不屬於這個 repo；`data/sample/` 只放公開層的資料。
+4. **會影響使用者的修改要升版號**。改 `package.json` 的 `version`（再跑一次 `npm install --package-lock-only`），並在 `CHANGELOG.md` 最上面加一節 `## v新版號`。合併後會自動發 Release。只改測試、文件、內部整理可以不升。
+5. **每個 PR 合併前做一次 code review**，要看什麼寫在 [REVIEW.md](REVIEW.md)。
+6. **不放個人資料**。閱讀狀態、評分、筆記、私人的 `data.json` 都不屬於這個 repo；`data/sample/` 只放公開層的資料。
 
 Never push to `main`: open a feature branch and a pull request, and merge only when both `unit` and `e2e` checks are green. Change tests together with code. No personal data.
 
@@ -35,6 +37,6 @@ git commit -am "Fix ..." && git push -u origin fix-something
 - 組裝：`src/build.py`。它只把檔案照順序接起來，不改寫內容。加新的 JS 檔要記得寫進它的清單。
 - 這些 JS 檔會被接成同一個函式，所以彼此看得到對方的名字，不用 import。ESLint 檢查的是接好之後的程式（`tools/lint.js`），報錯時會指回原本的檔案和行號。
 - 視覺上的修改先看 [docs/DESIGN.md](docs/DESIGN.md)，只用裡面定義的顏色、字體、間距。
-- 資料格式變了，[docs/DATA.md](docs/DATA.md)、`tools/make_public_data.py`、`tests/test_data.py` 和資料 repo 的 `scripts/validate.py` 要一起改。
+- 資料格式變了，從 `data/format.json` 改起，再改 [docs/DATA.md](docs/DATA.md) 的說明；切公開層的工具、測試、頁面認得的格式編號都讀這個檔。資料 repo 放了一份它的複本，那邊的 CI 會檢查有沒有跟上。
 
 資料本身在 [reading-network-data](https://github.com/wuharlem/reading-network-data)，規則相同，見那邊的 CONTRIBUTING。
