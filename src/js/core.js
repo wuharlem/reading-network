@@ -17,8 +17,42 @@ const t = (k) => T[L][k];
 const N = new Map(),
   IN = new Map(),
   OUT = new Map();
+/* format 1 wrote Chinese words where format 2 writes codes. A format 1 file is still read: its words are turned into the codes
+   here, once, so the rest of the page only ever sees codes. A word this page does not know is left as it is and shown as it is. */
+function upgrade1(j) {
+  const back = (table, more) => {
+    const m = Object.assign({}, more);
+    for (const code of Object.keys(table)) m[table[code][0]] = code;
+    return m;
+  };
+  const lang = back(LANG),
+    ctry = back(CTRY, { 俄羅斯: "RU" }),
+    how = back(HOW),
+    asp = back(ASP),
+    level = { 大類: "broad", 文類: "genre" };
+  for (const n of j.nodes) {
+    if (lang[n.lang]) n.lang = lang[n.lang];
+    if (level[n.level]) n.level = level[n.level];
+    if (typeof n.country === "string") {
+      const m = /^(.*?)（(.*)）$/.exec(n.country),
+        base = m ? m[1] : n.country;
+      if (ctry[base]) {
+        n.country = ctry[base];
+        if (m) n.countryNote = m[2];
+      }
+    }
+  }
+  for (const e of j.edges) {
+    if (Array.isArray(e.how)) e.how = e.how.map((h) => how[h] || h);
+    if (Array.isArray(e.aspect)) e.aspect = e.aspect.map((a) => asp[a] || a);
+  }
+}
 /* put a data file into the three maps; a line whose end is not in the file is dropped */
 function takeData(j) {
+  if ((j.format === undefined ? 1 : j.format) < 2) {
+    upgrade1(j);
+    upgradeMine1(j);
+  }
   for (const n of j.nodes) N.set(n.id, n);
   for (const e of j.edges) {
     if (!N.has(e.source) || !N.has(e.target)) continue;
@@ -61,15 +95,29 @@ function downs(id) {
 }
 const authorsOf = (id) => inn(id, "wrote").map((e) => N.get(e.source)),
   booksOf = (id) => out(id, "wrote").map((e) => N.get(e.target));
-const place = (c) => {
-  if (L !== "en" || !c) return c;
-  return CTRY[c] || CTRY[String(c).split("（")[0]] || c;
-};
-const lg = (k) => (L === "en" && LANG[k] ? LANG[k] : k);
+/* the word for a code in the reader's language: from the page's own list, else from the browser, else the code itself */
+const word = (table, code) => (table[code] ? table[code][L === "en" ? 1 : 0] : "");
+function named(type, code) {
+  try {
+    return new Intl.DisplayNames([L === "en" ? "en" : "zh-Hant"], { type }).of(code) || "";
+  } catch (e) {
+    return "";
+  }
+}
+const lg = (k) => word(LANG, k) || (/^[a-z]{2,3}$/.test(k) ? named("language", k) : "") || k;
+/* a writer's country with the note that goes with it (born in..., later settled in...); the note has its own English */
+function place(a) {
+  const c = a.country,
+    where = c ? word(CTRY, c) || (/^[A-Z]{2}$/.test(c) ? named("region", c) : "") || c : "",
+    note = L === "en" ? a.countryNoteEn : a.countryNote;
+  if (!note) return where;
+  if (!where) return note;
+  return L === "en" ? where + " (" + note + ")" : where + "（" + note + "）";
+}
 /* a question in the reader's language where the data has one (questionEn), with the lang attribute that matches */
 const ask = (m) => (L === "en" && m.questionEn ? m.questionEn : m.question);
 const askLang = (m) => (L === "en" && m.questionEn ? "en" : "zh-Hant");
-const life = (a) => [place(a.country), a.years].filter(Boolean).join(" · ");
+const life = (a) => [place(a), a.years].filter(Boolean).join(" · ");
 function host(u) {
   try {
     return new URL(u).hostname.replace(/^www\./i, "");
@@ -116,20 +164,10 @@ function lineItem(x) {
     '<ul class="chips">' +
     (e.type !== "influence" ? '<li class="chip kindtag">' + t(e.type) + "</li>" : "") +
     how
-      .map(
-        (h) =>
-          '<li class="chip how"><span class="k">' +
-          t("basis") +
-          "</span>" +
-          esc(L === "en" ? HOW[h] || h : h) +
-          "</li>",
-      )
+      .map((h) => '<li class="chip how"><span class="k">' + t("basis") + "</span>" + esc(word(HOW, h) || h) + "</li>")
       .join("") +
     asp
-      .map(
-        (a) =>
-          '<li class="chip asp"><span class="k">' + t("asp") + "</span>" + esc(L === "en" ? ASP[a] || a : a) + "</li>",
-      )
+      .map((a) => '<li class="chip asp"><span class="k">' + t("asp") + "</span>" + esc(word(ASP, a) || a) + "</li>")
       .join("") +
     "</ul>" +
     (e.note ? '<p class="note" lang="zh-Hant">' + esc(e.note) + "</p>" : "") +
