@@ -12,9 +12,13 @@ The page reads one file, `data.json`, shaped `{"nodes": [...], "edges": [...]}`.
 | `book` 書 | `b-` | `year` 原作首次出版年（數字）、`lang` 原文語言、`source` 來源網址陣列 |
 | `author` 作者 | `a-` | `country` 國家、`years` 生卒年（如 `1883–1924`）、`source` |
 | `theme` 主題 | `t-` | |
-| `motif` 母題 | `m-` | `question` 這個母題在問的問題；把相近的主題收在一起 |
+| `motif` 母題 | `m-` | `question` 這個母題在問的問題；`questionEn` 同一個問題的英文（選填，英文介面顯示）；把相近的主題收在一起 |
 | `field` 領域 | `f-` | `level`：`大類` 或 `文類` |
 | `award` 獎項 | `aw-` | |
+
+每個節點至少要有一條連線。沒有任何連線的節點不該出現在公開資料裡，`tools/make_public_data.py` 會自動丟掉。
+
+`country` 和 `lang` 用中文寫（如 `法國`、`法文`）。英文介面會照頁面內建的對照表顯示英文，表裡沒有的就照原樣顯示。
 
 ## 連線 Edges
 

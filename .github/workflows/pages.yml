@@ -20,8 +20,13 @@ jobs:
           MODE: ${{ vars.MODE || 'public' }}
           # the DATA_URL repository variable wins; the original repo falls back to its own dataset, forks to the sample
           DATA_URL: ${{ vars.DATA_URL || (github.repository == 'wuharlem/reading-network' && 'https://raw.githubusercontent.com/wuharlem/reading-network-data/main/data.json') || '' }}
+          # the page's own address (share previews) and the repositories its footer links to
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          SITE_REPO: ${{ github.repository }}
+          DATA_REPO: ${{ vars.DATA_REPO || (github.repository == 'wuharlem/reading-network' && 'wuharlem/reading-network-data') || github.repository }}
         run: |
           mkdir -p _site
+          cp docs/img/og.png _site/og.png
           if [ -n "$DATA_URL" ]; then
             python3 -I src/build.py src/base.html _site "$MODE" "$DATA_URL"
           else

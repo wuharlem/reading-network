@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>閱讀網絡 公開版</title>
+<title>閱讀網絡 Reading Network</title>
+<meta name="description" content="誰影響了誰，誰在回應誰。一張用來源串起來的文學地圖：作者、書、主題，以及每一條都附出處的影響線。 A map of literature held together by sources: writers, books, themes, and lines of influence that each cite where they come from.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="閱讀網絡 Reading Network">
+<meta property="og:title" content="閱讀網絡 Reading Network：誰影響了誰，誰在回應誰">
+<meta property="og:description" content="誰影響了誰，誰在回應誰。一張用來源串起來的文學地圖：作者、書、主題，以及每一條都附出處的影響線。 A map of literature held together by sources: writers, books, themes, and lines of influence that each cite where they come from.">
+<meta name="twitter:card" content="summary_large_image">
+<!--SITE_META-->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Cpath d='M8 23 24 9' stroke='%23d0021b' stroke-width='3'/%3E%3Ccircle cx='8' cy='23' r='4' fill='%23fff'/%3E%3Ccircle cx='24' cy='9' r='4' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -171,7 +179,7 @@ footer{max-width:1040px;margin:0 auto;padding:20px 20px 48px;border-top:1px soli
   <button type="button" id="lang-btn"></button>
 </header>
 <main id="main" tabindex="-1"><p class="hint" id="boot">載入中… Loading…</p></main>
-<footer><p class="hint" id="foot"></p></footer>
+<footer><p class="hint" id="foot"></p><p class="hint" id="foot-links"></p></footer>
 <script>
 (function(){
 "use strict";
@@ -193,7 +201,7 @@ const T={
   themes:"主題",asks:"這本書在問",lineage:"這本書的線",near:"對讀線索",nearHint:"不同作者、不同系列的書，依共同的主題、同一個問題、譜系線排序；只有兩三本書共用的主題算得比較重，同一個問題算一半。這是網絡算出來的線索，不是誰挑的。",noThemes:"這本書還沒有標主題。",
   shared:"共同",authorLine:"作者的譜系",booksUnder:"這個主題下的書",booksAsk:"在回答這個問題的書",themesUnder:"底下的主題",
   flowHint:"上面是直接影響這位作者的人，下面是他直接影響的人。每個名字都能點；每條線的說明和來源在下面。",treeHint:"左邊影響右邊。方塊是直接的上游或下游，同一列的小字是再往外一層（每支最多列兩個，其餘用 +n）。同一欄兩人之間若有弧線，表示他們彼此也有影響（人多時不畫）；虛線是引用或書中提到。每條線的說明和來源在下面。",treeHint1:"左邊影響右邊。虛線是引用或書中提到。每條線的說明和來源在下面。",skip:"跳到內容",home:"← 回首頁",notFound:"找不到這一頁。",loadFail:"讀不到資料，請重新整理。",
-  foot:"書目和影響線都上網查證過才收；沒有來源的不收，來源連結還沒補上的會標出來。分類和問句是整理者的判斷。",noteLang:""},
+  foot:"書目和影響線都上網查證過才收；沒有來源的不收，來源連結還沒補上的會標出來。分類和問句是整理者的判斷。",noteLang:"",nBooks:n=>n+" 本書",code:"程式",data:"資料",report:"回報錯誤或提供更好的來源",made:"用閱讀網絡做的"},
  en:{brand:"Reading Network",search:"Find a writer, a book, a theme…",searchLabel:"Search writers, books, themes or questions",none:"Nothing found for",other:"中文",
   author:"Writer",book:"Book",theme:"Theme",motif:"Question",
   heroH:"Who shaped whom, and who was answering whom.",lede:"A map of literature held together by sources. Walk in from a writer, or from a question.",sA:"writers",sB:"books",sL:"sourced lines of influence",chainCap:"The longest line here, from upstream to downstream",basis:"Basis",asp:"Passed on",
@@ -209,10 +217,16 @@ const T={
   shared:"Shared",authorLine:"The writer's lineage",booksUnder:"Books under this theme",booksAsk:"Books answering this question",themesUnder:"Themes under it",
   flowHint:"Above are the people who shaped this writer directly, below the people this writer shaped. Every name is a link; the notes and sources for each line are below.",treeHint:"The left shapes the right. Boxes are direct; the small names on the same row are one step further out (two per branch, the rest as +n). An arc between two boxes in one column means one also shaped the other (left out when the column is crowded); dashed lines are citations or mentions. Notes and sources for each line are below.",treeHint1:"The left shapes the right. Dashed lines are citations or mentions. Notes and sources for each line are below.",skip:"Skip to content",home:"← Home",notFound:"This page does not exist.",loadFail:"Could not load the data. Please reload.",
   foot:"Every book and every line was checked against a source before it was added. Lines without a source are left out; lines whose link is still missing are marked. Themes and questions are the curator's judgement.",
-  noteLang:"Notes on each line are in Chinese for now."}
+  noteLang:"Notes on each line are in Chinese for now.",nBooks:n=>n+(n===1?" book":" books"),code:"Code",data:"Data",report:"Report an error or a better source",made:"Made with Reading Network"}
 };
 const HOW={"自述":"Own account","評論":"Critics","師承":"Teacher and pupil","致敬":"Homage","改寫":"Rewriting","回應":"Response","同一作者":"Same writer"};
 const ASP={"思想":"Ideas","啟蒙":"First spark","文體":"Style","形式":"Form","題材":"Subject","主題":"Theme"};
+/* country and language names are Chinese in the data; the English page shows these where it knows the word.
+   A note in brackets after a country (born in..., later settled in...) is left out in English. */
+const CTRY={"美國":"United States","英國":"United Kingdom","法國":"France","德國":"Germany","日本":"Japan","中國":"China","台灣":"Taiwan","奧地利":"Austria","俄國":"Russia","俄羅斯":"Russia","愛爾蘭":"Ireland","瑞士":"Switzerland","加拿大":"Canada","波蘭":"Poland","義大利":"Italy","瑞典":"Sweden","阿根廷":"Argentina","西班牙":"Spain","澳洲":"Australia","匈牙利":"Hungary","古羅馬":"Ancient Rome","蘇聯":"Soviet Union","捷克":"Czechia","印度":"India","比利時":"Belgium","南非":"South Africa","西藏":"Tibet","以色列":"Israel","丹麥":"Denmark","古希臘":"Ancient Greece","韓國":"South Korea","智利":"Chile","白羅斯":"Belarus","斯里蘭卡":"Sri Lanka","委內瑞拉":"Venezuela","阿爾及利亞":"Algeria","不丹":"Bhutan","羅馬尼亞":"Romania","哥倫比亞":"Colombia","香港":"Hong Kong","奧匈帝國":"Austria-Hungary","保加利亞":"Bulgaria","立陶宛":"Lithuania","尼加拉瓜":"Nicaragua","荷蘭":"Netherlands","黎巴嫩":"Lebanon","越南":"Vietnam","生於加拿大":"Born in Canada"};
+const LANG={"英文":"English","法文":"French","德文":"German","中文":"Chinese","日文":"Japanese","俄文":"Russian","西班牙文":"Spanish","捷克文":"Czech","義大利文":"Italian","波蘭文":"Polish","古希臘文":"Ancient Greek","藏文":"Tibetan","韓文":"Korean","瑞典文":"Swedish","拉丁文":"Latin","越南文":"Vietnamese","希臘文":"Greek","丹麥文":"Danish","荷蘭文":"Dutch","意第緒文":"Yiddish","馬拉地文":"Marathi","梵文":"Sanskrit","葡萄牙文":"Portuguese","挪威文":"Norwegian","匈牙利文":"Hungarian","阿拉伯文":"Arabic","土耳其文":"Turkish","波斯文":"Persian","希伯來文":"Hebrew"};
+/* where the footer links go: build.py swaps these for a fork's own repositories */
+const REPO="https://github.com/wuharlem/reading-network", DATA_REPO="https://github.com/wuharlem/reading-network-data";
 let L="zh";
 try{ const s=localStorage.getItem("rn-public-lang"); L=s==="en"||s==="zh"?s:(/^zh/i.test(navigator.language||"")?"zh":"en"); }catch(e){ L=/^zh/i.test(navigator.language||"")?"zh":"en"; }
 const t=k=>T[L][k];
@@ -227,7 +241,12 @@ const out=(id,type)=>(OUT.get(id)||[]).filter(e=>e.type===type), inn=(id,type)=>
 function ups(id){ return (IN.get(id)||[]).filter(e=>e.type==="influence").map(e=>({e,o:N.get(e.source)})).concat((OUT.get(id)||[]).filter(e=>e.type==="cite"||e.type==="mention").map(e=>({e,o:N.get(e.target)}))); }
 function downs(id){ return (OUT.get(id)||[]).filter(e=>e.type==="influence").map(e=>({e,o:N.get(e.target)})).concat((IN.get(id)||[]).filter(e=>e.type==="cite"||e.type==="mention").map(e=>({e,o:N.get(e.source)}))); }
 const authorsOf=id=>inn(id,"wrote").map(e=>N.get(e.source)), booksOf=id=>out(id,"wrote").map(e=>N.get(e.target));
-const life=a=>[a.country,a.years].filter(Boolean).join(" · ");
+const place=c=>{ if(L!=="en"||!c) return c; return CTRY[c]||CTRY[String(c).split("（")[0]]||c; };
+const lg=k=>L==="en"&&LANG[k]?LANG[k]:k;
+/* a question in the reader's language where the data has one (questionEn), with the lang attribute that matches */
+const ask=m=>L==="en"&&m.questionEn?m.questionEn:m.question;
+const askLang=m=>L==="en"&&m.questionEn?"en":"zh-Hant";
+const life=a=>[place(a.country),a.years].filter(Boolean).join(" · ");
 function host(u){ try{ return new URL(u).hostname.replace(/^www\./i,""); }catch(e){ return u; } }
 function sources(e){
   const r=[].concat(e.ref||[]).filter(u=>/^https?:\/\//.test(u));
@@ -271,7 +290,7 @@ function home(){
     '<ul class="stats">'+[[authors.length,"sA"],[books.length,"sB"],[lines,"sL"]].map(x=>'<li><b>'+x[0]+'</b><span>'+t(x[1])+'</span></li>').join("")+'</ul>'+
     (ch.length>2?'<div class="chain"><span class="cap">'+t("chainCap")+'</span><ol>'+ch.map(a=>'<li><a href="#'+esc(a.id)+'">'+esc(name(a))+'</a></li>').join("")+'</ol></div>':"")+'</div>'+
     '<section><h2>'+t("startAuthor")+'</h2><p class="hint">'+t("startAuthorHint")+'</p><ul class="grid">'+top.map(x=>'<li><a class="card" href="#'+esc(x.a.id)+'"><b>'+esc(name(x.a))+'</b><small>'+esc([alt(x.a),life(x.a)].filter(Boolean).join(" · "))+'</small><span class="count">'+[x.u?t("upN")(x.u):"",x.d?t("downN")(x.d):""].filter(Boolean).join(" <i>·</i> ")+'</span></a></li>').join("")+'</ul></section>'+
-    '<section><h2>'+t("startQ")+'</h2><p class="hint">'+t("startQHint")+'</p><ul class="grid wide">'+ms.map(x=>'<li><a class="card ask" href="#'+esc(x.m.id)+'"><span class="cap">'+esc(name(x.m))+'</span><span class="q" lang="zh-Hant">'+esc(x.m.question)+'</span><span class="count">'+x.n+' '+t("book")+'</span></a></li>').join("")+'</ul></section>';
+    '<section><h2>'+t("startQ")+'</h2><p class="hint">'+t("startQHint")+'</p><ul class="grid wide">'+ms.map(x=>'<li><a class="card ask" href="#'+esc(x.m.id)+'"><span class="cap">'+esc(name(x.m))+'</span><span class="q" lang="'+askLang(x.m)+'">'+esc(ask(x.m))+'</span><span class="count">'+t("nBooks")(x.n)+'</span></a></li>').join("")+'</ul></section>';
 }
 function motifBooks(mid){ const s=new Set(); for(const e of inn(mid,"motif")) for(const b of inn(e.source,"theme")) s.add(b.source); return [...s].map(id=>N.get(id)); }
 function authorPage(a){
@@ -291,7 +310,7 @@ function bookPage(b){
   const au=authorsOf(b.id), th=out(b.id,"theme").map(e=>N.get(e.target)), fields=out(b.id,"field").map(e=>name(N.get(e.target)));
   const aw=out(b.id,"award").map(e=>name(N.get(e.target))+(e.note?" "+e.note:"")).concat(au.flatMap(a=>out(a.id,"award").map(e=>name(a)+(L==="zh"?"：":": ")+name(N.get(e.target))+(e.note?" "+e.note:""))));
   const ms=new Map(); for(const x of th) for(const e of out(x.id,"motif")){ const m=N.get(e.target); if(m.question) ms.set(m.id,m); }
-  const rows=[]; if(b.year) rows.push([t("year"),b.year]); if(b.lang) rows.push([t("lang"),b.lang]); if(fields.length) rows.push([t("field"),fields.join(L==="zh"?"、":", ")]); if(aw.length) rows.push([t("award"),aw.join(L==="zh"?"；":"; ")]);
+  const rows=[]; if(b.year) rows.push([t("year"),b.year]); if(b.lang) rows.push([t("lang"),lg(b.lang)]); if(fields.length) rows.push([t("field"),fields.join(L==="zh"?"、":", ")]); if(aw.length) rows.push([t("award"),aw.join(L==="zh"?"；":"; ")]);
   /* reading-alongside clues, worked out from the network: a theme two or three books share counts for more than one thirty books share;
      a shared question (motif) counts half; a line of influence between the two books counts 1 (cite .5, mention .25), one between their writers .5.
      Books by the same writer or in the same series are left out. */
@@ -308,10 +327,10 @@ function bookPage(b){
   let h=head("book",b,[alt(b)?'<i>'+esc(alt(b))+'</i>':"",au.map(link).join(L==="zh"?"、":", ")].filter(Boolean).join(" · "));
   if(rows.length) h+='<dl>'+rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>').join("")+'</dl>';
   h+='<section><h2>'+t("themes")+'</h2>'+(th.length?'<ul class="chips">'+th.map(x=>'<li><a class="chip" href="#'+esc(x.id)+'">'+esc(name(x))+'</a></li>').join("")+'</ul>':'<p class="hint">'+t("noThemes")+'</p>')+'</section>';
-  if(ms.size) h+='<section><h2>'+t("asks")+'</h2><ul class="books">'+[...ms.values()].map(m=>'<li><a href="#'+esc(m.id)+'" lang="zh-Hant">'+esc(m.question)+'</a><span class="by">'+esc(name(m))+'</span></li>').join("")+'</ul></section>';
+  if(ms.size) h+='<section><h2>'+t("asks")+'</h2><ul class="books">'+[...ms.values()].map(m=>'<li><a href="#'+esc(m.id)+'" lang="'+askLang(m)+'">'+esc(ask(m))+'</a><span class="by">'+esc(name(m))+'</span></li>').join("")+'</ul></section>';
   const al=au.filter(a=>ups(a.id).length+downs(a.id).length);
   if(al.length) h+='<section><h2>'+t("authorLine")+'</h2><ul class="books">'+al.map(a=>'<li>'+link(a)+'<span class="by">'+[ups(a.id).length?t("upN")(ups(a.id).length):"",downs(a.id).length?t("downN")(downs(a.id).length):""].filter(Boolean).join(" · ")+'</span></li>').join("")+'</ul></section>';
-  if(lin.length) h+=lineBlock(t("lineage"),lin,"");
+  if(lin.length) h+=lineBlock(t("lineage"),lin,"")+(t("noteLang")?'<p class="hint">'+t("noteLang")+'</p>':"");
   if(near.length) h+='<section><h2>'+t("near")+'</h2><ul class="books">'+near.map(x=>bookRow(x.b,'<ul class="chips" aria-label="'+esc(t("shared"))+'">'+x.ln.slice(0,2).map(lchip).join("")+x.th.slice(0,4).map(y=>'<li class="chip">'+esc(name(y))+'</li>').join("")+(x.th.length?"":x.ms.slice(0,2).map(m=>'<li class="chip asp">'+esc(name(m))+'</li>').join(""))+'</ul>')).join("")+'</ul><p class="hint">'+t("nearHint")+'</p></section>';
   return h;
 }
@@ -323,7 +342,7 @@ function themePage(x){
 }
 function motifPage(m){
   const th=inn(m.id,"motif").map(e=>N.get(e.source)), bs=motifBooks(m.id);
-  return head("motif",m,esc(alt(m)))+(m.question?'<p class="bigq" lang="zh-Hant">'+esc(m.question)+'</p>':"")+
+  return head("motif",m,esc(alt(m)))+(m.question?'<p class="bigq" lang="'+askLang(m)+'">'+esc(ask(m))+'</p>':"")+
     '<section><h2>'+t("themesUnder")+'</h2><ul class="chips">'+th.map(x=>'<li><a class="chip" href="#'+esc(x.id)+'">'+esc(name(x))+'</a></li>').join("")+'</ul></section>'+
     '<section><h2>'+t("booksAsk")+' <span class="count">'+bs.length+'</span></h2><ul class="books">'+bs.map(b=>bookRow(b)).join("")+'</ul></section>';
 }
@@ -395,11 +414,14 @@ function render(){
   let id=decodeURIComponent((location.hash||"").slice(1)); if(id==="main") id=""; const n=N.get(id), main=$("main");
   document.documentElement.lang=L==="zh"?"zh-Hant":"en";
   $("skip").textContent=t("skip"); $("brand").textContent=t("brand"); $("q").placeholder=t("search"); $("q").setAttribute("aria-label",t("searchLabel")); $("lang-btn").textContent=t("other"); $("foot").textContent=t("foot");
+  $("foot-links").innerHTML=[[REPO,t("code")+" (MIT)"],[DATA_REPO,t("data")+" (CC BY 4.0)"],[DATA_REPO&&DATA_REPO+"/issues/new",t("report")]].filter(x=>x[0]).map(x=>'<a href="'+esc(x[0])+'" target="_blank" rel="noopener">'+esc(x[1])+'</a>').join(" · ");
   $("lang-btn").parentNode.insertBefore(SB,$("lang-btn")); /* back to the header before the page is rebuilt */
   main.innerHTML=!id||id==="top"?home():!n?'<div class="head"><a class="back" href="#top">'+t("home")+'</a><h1>'+t("notFound")+'</h1></div>':n.type==="author"?authorPage(n):n.type==="book"?bookPage(n):n.type==="theme"?themePage(n):n.type==="motif"?motifPage(n):home();
   const slot=$("hero-search"); if(slot) slot.replaceWith(SB);
   if(!first){ window.scrollTo(0,0); main.focus({preventScroll:true}); }
   first=false;
+  /* each page gets its own tab title, so tabs, history and bookmarks can be told apart */
+  const h1=main.querySelector("h1"); document.title=(id&&id!=="top"&&h1?h1.textContent.trim()+" · ":"")+(L==="zh"?"閱讀網絡":"Reading Network");
 }
 window.addEventListener("hashchange",render);
 $("lang-btn").addEventListener("click",()=>{ L=L==="zh"?"en":"zh"; try{ localStorage.setItem("rn-public-lang",L); }catch(e){} first=true; render(); });
@@ -410,7 +432,7 @@ let hits=[], hi=0;
 function drawSearch(){
   const q=norm($("q").value), list=$("q-list");
   if(!q){ list.hidden=true; $("q").setAttribute("aria-expanded","false"); hits=[]; return; }
-  const sc=n=>{ const a=norm(n.label), o=norm(n.original), k=norm(n.question); return a===q||o===q?0:a.startsWith(q)||o.startsWith(q)?1:a.includes(q)||o.includes(q)?2:k.includes(q)?3:9; };
+  const sc=n=>{ const a=norm(n.label), o=norm(n.original), k=norm(n.question)+" "+norm(n.questionEn); return a===q||o===q?0:a.startsWith(q)||o.startsWith(q)?1:a.includes(q)||o.includes(q)?2:k.includes(q)?3:9; };
   const rank={author:0,book:1,theme:2,motif:3};
   hits=[...N.values()].filter(n=>n.type in rank).map(n=>[sc(n),n]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]||rank[x[1].type]-rank[y[1].type]).slice(0,10).map(x=>x[1]);
   hi=Math.min(hi,Math.max(hits.length-1,0));

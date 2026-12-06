@@ -28,7 +28,7 @@ function drawLanes(){
   const lines=authorLines(), deg=new Map(); for(const l of lines){ deg.set(l.s,(deg.get(l.s)||0)+1); deg.set(l.t,(deg.get(l.t)||0)+1); }
   const rows=[...N.values()].filter(n=>n.type==="author"&&deg.has(n.id)).map(n=>({id:n.id,n,lang:langOfAuthor(n)||"?",year:yearOfAuthor(n),own:ownAuthor(n),r:3+Math.min(4,deg.get(n.id)*.3)}));
   const cnt=new Map(); for(const d of rows) cnt.set(d.lang,(cnt.get(d.lang)||0)+1);
-  const top=[...cnt].filter(x=>x[0]!=="?").sort((a,b)=>b[1]-a[1]).slice(0,7).map(x=>x[0]), lanes=top.map(k=>({k,label:k,n:0}));
+  const top=[...cnt].filter(x=>x[0]!=="?").sort((a,b)=>b[1]-a[1]).slice(0,7).map(x=>x[0]), lanes=top.map(k=>({k,label:lg(k),n:0}));
   const other={k:"*",label:t("otherLang"),n:0}, unk={k:"?",label:t("noLang"),n:0}; lanes.push(other); if(cnt.has("?")) lanes.push(unk);
   for(const d of rows){ d.lane=d.lang==="?"?unk:lanes.find(l=>l.k===d.lang)||other; d.lane.n++; }
   const ML=wide?92:64, MR=wide?96:58, PW=W-ML-MR, TOP=34;
@@ -67,7 +67,7 @@ function drawLanes(){
     for(const u of up) extraG.append("path").attr("class","mlink hot up").attr("d",arc(at.get(u),d)).attr("marker-end","url(#m-arr-up)");
     for(const v of dn) extraG.append("path").attr("class","mlink hot").attr("d",arc(d,at.get(v))).attr("marker-end","url(#m-arr-hot)");
     const chips=l=>'<ul class="chips">'+l.map(v=>'<li><a class="chip" href="#'+esc(v)+'">'+esc(name(N.get(v)))+'</a></li>').join("")+'</ul>';
-    info.innerHTML='<p class="who">'+link(d.n)+' <span class="by">'+esc([life(d.n),d.lang!=="?"?d.lang:"",d.year!=null?d.year:""].filter(Boolean).join(" · "))+'</span></p>'+(up.length?'<span class="cap"><i class="sw up" aria-hidden="true"></i>'+t("up")+' '+up.length+'</span>'+chips(up):"")+(dn.length?'<span class="cap"><i class="sw dn" aria-hidden="true"></i>'+t("down")+' '+dn.length+'</span>'+chips(dn):"");
+    info.innerHTML='<p class="who">'+link(d.n)+' <span class="by">'+esc([life(d.n),d.lang!=="?"?lg(d.lang):"",d.year!=null?d.year:""].filter(Boolean).join(" · "))+'</span></p>'+(up.length?'<span class="cap"><i class="sw up" aria-hidden="true"></i>'+t("up")+' '+up.length+'</span>'+chips(up):"")+(dn.length?'<span class="cap"><i class="sw dn" aria-hidden="true"></i>'+t("down")+' '+dn.length+'</span>'+chips(dn):"");
     cull(); };
   ns.on("click",(ev,d)=>{ ev.stopPropagation(); show(mapSel===d.id?null:d.id); }); svg.on("click",()=>show(null));
   mapFind({ items:v=>{ const out=[]; for(const d of rows){ let s=fscore(d.n,v), o=alt(d.n)||""; if(s===9){ for(const bk of booksOf(d.id)){ const t2=fscore(bk,v); if(t2<s){ s=t2+1; o=name(bk); } } } if(s<9) out.push([s,d.own,{id:d.id,k:t("author"),name:name(d.n),o}]); }
@@ -120,7 +120,7 @@ function drawSun(){
   c.append("circle").attr("r",band[0]*R-3);
   const ct=tally(sub);
   c.append("text").attr("class","gt").attr("text-anchor","middle").attr("dy","-.3em").text(clip(label(sub),Math.max(4,Math.floor(band[0]*R*2/15))));
-  c.append("text").attr("class","gc").attr("text-anchor","middle").attr("dy","1.3em").text(ct.n+" "+t("book"));
+  c.append("text").attr("class","gc").attr("text-anchor","middle").attr("dy","1.3em").text(t("nBooks")(ct.n));
   if(up) c.append("text").attr("class","gc back").attr("text-anchor","middle").attr("dy","3em").text(t("sunBack"));
   /* names run outward along the wedge, only where the wedge is tall enough to hold a line of text; the outer ring may use its full depth */
   const lab=g.append("g").attr("class","sun-lab");

@@ -1,15 +1,21 @@
 # 閱讀網絡 Reading Network
 
-誰影響了誰，誰在回應誰。一張用來源串起來的文學地圖：作者、書、主題，以及每一條都附出處的影響線。
+**[English](#english)** · 網站 Live site：https://wuharlem.github.io/reading-network/
 
-A map of literature held together by sources: writers, books, themes, and lines of influence that each cite where they come from. Static page, no backend, Chinese and English UI.
+[![首頁：誰影響了誰，誰在回應誰](docs/img/home.png)](https://wuharlem.github.io/reading-network/)
+
+誰影響了誰，誰在回應誰。一張用來源串起來的文學地圖：作者、書、主題，以及每一條都附出處的影響線。
 
 - 作者頁、書頁、主題頁、母題（提問）頁，網址的 `#` 就是節點 id
 - 譜系時間軸、主題旭日圖兩張地圖，圖上可搜尋
 - 找路徑：任兩位作者或兩本書之間，沿著影響線怎麼走
+- 中文和英文介面（影響線的說明文字目前只有中文）
 - `personal` 模式多一層「我的書」：閱讀狀態、評分、負擔，只存在你的瀏覽器
+- 靜態網頁，沒有後端
 
-網站：https://wuharlem.github.io/reading-network/
+| 作者頁：上游、下游，每條線的說明和來源 | 譜系時間軸：點一位作者看他的線 | 主題旭日圖：問題、主題、書 |
+|---|---|---|
+| [![作者頁](docs/img/author.png)](https://wuharlem.github.io/reading-network/#a-kafka) | [![譜系時間軸](docs/img/timeline.png)](https://wuharlem.github.io/reading-network/#map-lanes) | [![主題旭日圖](docs/img/sunburst.png)](https://wuharlem.github.io/reading-network/#map-sun) |
 
 程式和資料是分開的。這個 repo 只有程式和一份小範例；完整的公開資料在 [reading-network-data](https://github.com/wuharlem/reading-network-data)。
 
@@ -46,6 +52,8 @@ python3 -I src/build.py <base.html> <輸出資料夾> personal|public [資料網
 
 沒設 `DATA_URL` 時，部署出來的是 `data/sample` 的範例。
 
+頁尾的「程式」連結會指向你的 fork，「資料」和「回報錯誤」預設也指向你的 fork；資料放在另一個 repo 的話，再加一個變數 `DATA_REPO`（寫成 `owner/name`）。自己在本機建的時候，同樣的設定用環境變數 `SITE_REPO`、`DATA_REPO`、`SITE_URL`（網站的網址，分享預覽圖要用）傳給 `build.py`。
+
 個人的閱讀狀態、評分、筆記不要放進公開的 `data.json`。如果你手上的資料混了個人欄位，先用 `tools/make_public_data.py` 切出公開層。
 
 ## 測試 Tests
@@ -76,8 +84,51 @@ npm ci && npx playwright test            # E2E：用本機的 Chrome 跑建好�
 | `docs/DATA.md` | 資料格式 |
 | `docs/METHOD.md` | 資料怎麼查證 |
 | `docs/DESIGN.md` | 視覺與互動的設計規範 |
+| `docs/img/` | README 的截圖，和分享連結時的預覽圖 `og.png` |
 
 頁面在瀏覽器裡會從 CDN 載入 d3 7.9.0 和 Google Fonts。
+
+## English
+
+Reading Network is a map of literature held together by sources: writers, books, themes, and lines of influence that each cite where they come from. It is a static page with no backend. The interface is in Chinese and English; the notes written for each line of influence are in Traditional Chinese only for now.
+
+- A page for every writer, book, theme and motif (a question a group of books answers). The `#` in the address is the node id.
+- Two maps, both searchable: lineage on a timeline, and a sunburst of questions, themes and books.
+- A path finder between any two writers, books or themes.
+- A `personal` mode that adds "My books": reading status, rating and load, kept only in your browser.
+
+Code and data are separate. This repository holds the code and a small sample; the full public dataset is in [reading-network-data](https://github.com/wuharlem/reading-network-data).
+
+### Quick start
+
+Python 3 is all you need.
+
+```
+python3 -I src/build.py src/base.html _site public
+cp data/sample/data.json _site/
+python3 -m http.server -d _site 8000
+```
+
+Open http://localhost:8000. The arguments are `<base.html> <output folder> personal|public [data URL]`; without a data URL the page reads `data.json` beside it.
+
+### Use your own data
+
+1. Fork this repository.
+2. Write your `data.json` in the format of [docs/DATA.md](docs/DATA.md) (the field tables there are bilingual enough to follow; [data/sample/data.json](data/sample/data.json) is a working example) and put it anywhere it can be read publicly.
+3. In Settings → Pages, set Source to GitHub Actions.
+4. In Settings → Secrets and variables → Actions → Variables, add `DATA_URL` (the address of your `data.json`). Add `MODE` = `personal` for the "My books" layer, and `DATA_REPO` = `owner/name` if your data lives in its own repository.
+5. Push to `main`, or run the Deploy to GitHub Pages workflow by hand.
+
+There is no import tool yet: the data file is written by hand or by your own script. Keep reading status, ratings and notes out of a public `data.json`; `tools/make_public_data.py` cuts the public layer out of a file that mixes both.
+
+### Tests and contributing
+
+```
+python3 -m unittest discover -s tests    # unit tests, Python only
+npm ci && npx playwright test            # end-to-end, local Chrome, no network
+```
+
+Changes go through a feature branch and a pull request, and merge only when both checks are green. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 授權 License
 
