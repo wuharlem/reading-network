@@ -1,0 +1,141 @@
+const { test, expect, data, node } = require('./site');
+
+const count = type => data.nodes.filter(n => n.type === type).length;
+const lines = data.edges.filter(e => e.type === 'influence');
+
+test.describe('public page', () => {
+  test('start page shows the size of the network', async ({ page, site }) => {
+    await site.open();
+    await expect(page.locator('h1')).toHaveText('誰影響了誰，誰在回應誰。');
+    const stats = page.locator('.stats b');
+    await expect(stats.nth(0)).toHaveText(String(count('author')));
+    await expect(stats.nth(1)).toHaveText(String(count('book')));
+    await expect(stats.nth(2)).toHaveText(String(lines.length));
+  });
+
+  test('has no personal layer', async ({ page, site }) => {
+    await site.open('b-1984');
+    await expect(page.locator('h1')).toHaveText(node('b-1984').label);
+    await expect(page.locator('button[data-st]')).toHaveCount(0);
+    await expect(page.locator('#my-rating')).toHaveCount(0);
+    await expect(page.locator('#nav')).not.toContainText('我的書');
+    expect(await page.evaluate(() => localStorage.getItem('reading-network-overlay-v1'))).toBeNull();
+  });
+
+  test('search finds a writer and opens the page', async ({ page, site }) => {
+    await site.open();
+    await page.locator('#q').fill('Kafka');
+    const hit = page.locator('#q-list li').first();
+    await expect(hit).toContainText(node('a-kafka').label);
+    await hit.click();
+    await expect(page).toHaveURL(/#a-kafka$/);
+    await expect(page.locator('h1')).toHaveText(node('a-kafka').label);
+  });
+
+  test('search says so when nothing matches', async ({ page, site }) => {
+    await site.open();
+    await page.locator('#q').fill('zzzzzz');
+    await expect(page.locator('#q-list .none')).toBeVisible();
+  });
+
+  test('author page lists every line of influence with its source', async ({ page, site }) => {
+    await site.open('a-kafka');
+    const mine = lines.filter(e => e.source === 'a-kafka' || e.target === 'a-kafka');
+    expect(mine.length).toBeGreaterThan(0);
+    await expect(page.locator('.lines > li')).toHaveCount(mine.length);
+    for (const e of mine) {
+      const other = node(e.source === 'a-kafka' ? e.target : e.source);
+      await expect(page.locator('.lines > li', { hasText: other.label }).first()).toBeVisible();
+    }
+    const withRef = mine.filter(e => e.ref && e.ref.length);
+    await expect(page.locator('.lines .src a').first()).toHaveAttribute('href', /^https?:\/\//);
+    expect(await page.locator('.lines .src a').count()).toBeGreaterThanOrEqual(withRef.length);
+  });
+
+  test('book page links to its writer and themes', async ({ page, site }) => {
+    await site.open('b-1984');
+    const writer = node(data.edges.find(e => e.type === 'wrote' && e.target === 'b-1984').source);
+    await page.locator('main a[href="#' + writer.id + '"]').first().click();
+    await expect(page.locator('h1')).toHaveText(writer.label);
+    await page.goBack();
+    const theme = node(data.edges.find(e => e.type === 'theme' && e.source === 'b-1984').target);
+    await page.locator('main a[href="#' + theme.id + '"]').first().click();
+    await expect(page.locator('h1')).toHaveText(theme.label);
+    await expect(page.locator('main a[href="#b-1984"]').first()).toBeVisible();
+  });
+
+  test('switching to English is remembered', async ({ page, site }) => {
+    await site.open('a-kafka');
+    await page.locator('#lang-btn').click();
+    await expect(page.locator('h1')).toHaveText(node('a-kafka').original);
+    await expect(page.locator('#brand')).toHaveText('Reading Network');
+    await page.reload();
+    await expect(page.locator('h1')).toHaveText(node('a-kafka').original);
+  });
+
+  test('an unknown address says the page is missing', async ({ page, site }) => {
+    await site.open('a-nobody-here');
+    await expect(page.locator('main')).toContainText('找不到');
+    await expect(page.locator('main a[href="#top"]').first()).toBeVisible();
+  });
+
+  test('timeline map draws every writer that has a line', async ({ page, site }) => {
+    await site.open('map-lanes');
+    const onMap = new Set(lines.flatMap(e => [e.source, e.target]));
+    await expect(page.locator('.map svg .mnode.item')).toHaveCount(onMap.size);
+    await expect(page.locator('#map-count')).toContainText(String(lines.length));
+  });
+
+  test('searching the map picks the writer out', async ({ page, site }) => {
+    await site.open('map-lanes');
+    await page.locator('#map-q').fill('Kafka');
+    await page.locator('#map-q-list li').first().click();
+    await expect(page.locator('.mnode.found')).toHaveCount(1);
+    await expect(page.locator('#map-info')).toContainText(node('a-kafka').label);
+  });
+
+  test('sunburst map draws and drills into a question', async ({ page, site }) => {
+    await site.open('map-sun');
+    const motifs = page.locator('.map svg .sun.motif');
+    expect(await motifs.count()).toBeGreaterThan(0);
+    await motifs.first().click();
+    await expect(page.locator('.map svg .sun.book').first()).toBeVisible();
+  });
+
+  test('path finder links two writers through the network', async ({ page, site }) => {
+    await site.open('path');
+    await page.locator('#path-a').fill(await optionFor(page, 'a-dostoevsky'));
+    await page.locator('#path-b').fill(await optionFor(page, 'a-camus'));
+    await page.locator('#path-form button').click();
+    await expect(page).toHaveURL(/#path:a-dostoevsky(>|%3E)a-camus$/);
+    const stops = page.locator('.pathl').first().locator('.pn');
+    await expect(stops.first()).toContainText(node('a-dostoevsky').label);
+    await expect(stops.last()).toContainText(node('a-camus').label);
+  });
+
+  test('path finder refuses a name that is not in the network', async ({ page, site }) => {
+    await site.open('path');
+    await page.locator('#path-a').fill('不存在的人');
+    await page.locator('#path-b').fill('也不存在');
+    await page.locator('#path-form button').click();
+    await expect(page.locator('#path-msg')).not.toBeEmpty();
+    await expect(page).toHaveURL(/#path$/);
+  });
+});
+
+test.describe('public page with broken data', () => {
+  test.use({ dataFile: '/nonexistent/data.json' });
+  test('says the data could not be loaded', async ({ page, site }) => {
+    await page.goto('http://rn.test/');
+    await expect(page.locator('#boot')).not.toHaveText('載入中… Loading…');
+    await expect(page.locator('#boot')).toBeVisible();
+  });
+});
+
+// the text the path form expects for a node, read from its datalist
+async function optionFor(page, id) {
+  const label = node(id).label;
+  const value = await page.locator('#path-dl option').evaluateAll((os, l) => (os.find(o => o.value.includes(l)) || {}).value, label);
+  expect(value, 'datalist offers ' + label).toBeTruthy();
+  return value;
+}

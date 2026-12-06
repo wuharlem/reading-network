@@ -4,3 +4,6 @@ node_modules/
 # your own data and personal state never belong in this repo
 /data/private/
 *.private.json
+.e2e-site/
+test-results/
+playwright-report/

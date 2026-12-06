@@ -46,6 +46,18 @@ python3 -I src/build.py <base.html> <輸出資料夾> personal|public [資料網
 
 個人的閱讀狀態、評分、筆記不要放進公開的 `data.json`。如果你手上的資料混了個人欄位，先用 `tools/make_public_data.py` 切出公開層。
 
+## 測試 Tests
+
+```
+python3 -m unittest discover -s tests    # 單元測試：產生器、切公開層、範例資料格式（只需要 Python）
+npm ci && npx playwright test            # E2E：用本機的 Chrome 跑建好的頁面，不連外網
+```
+
+- `tests/`：`build.py` 兩種模式與資料網址、`make_public_data.py` 會不會漏出個人欄位、`make_sample.py`、範例資料是否符合 [docs/DATA.md](docs/DATA.md)。
+- `e2e/`：搜尋、作者頁、書頁、語言切換、兩張地圖、找路徑、資料載入失敗；個人模式的狀態、評分、讀完日期、負擔有沒有存進 localStorage，以及這些資料不會送出瀏覽器。
+
+每次 push 和 PR 都會在 GitHub Actions 跑一次。
+
 ## 檔案 Layout
 
 | 路徑 | 內容 |
@@ -56,6 +68,8 @@ python3 -I src/build.py <base.html> <輸出資料夾> personal|public [資料網
 | `src/paths.js` | 找路徑 |
 | `tools/make_public_data.py` | 從帶個人欄位的資料切出公開層 |
 | `tools/make_sample.py` | 從公開資料切一份小範例 |
+| `tests/` | 單元測試（Python unittest） |
+| `e2e/` | 端到端測試（Playwright） |
 | `data/sample/` | 範例資料 |
 | `docs/DATA.md` | 資料格式 |
 | `docs/METHOD.md` | 資料怎麼查證 |

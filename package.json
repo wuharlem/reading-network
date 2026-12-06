@@ -1,0 +1,14 @@
+{
+  "name": "reading-network",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test:unit": "python3 -m unittest discover -s tests",
+    "test:e2e": "playwright test",
+    "test": "npm run test:unit && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "d3": "7.9.0"
+  }
+}
