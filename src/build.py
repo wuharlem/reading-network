@@ -26,7 +26,7 @@ CSS = ['base.css', 'personal.css', 'maps.css', 'paths.css']
 # the order matters where a file runs code as it loads: core.js first, app.js (which starts the page) last
 JS_START = ['core.js', 'i18n.js']
 JS_PERSONAL = ['i18n-personal.js', 'personal.js']
-JS_PUBLIC = ['public.js']
+JS_PUBLIC = ['personal-stub.js']
 JS_REST = ['maps.js', 'lanes.js', 'sunburst.js', 'paths.js', 'pages.js', 'tree.js', 'search.js', 'app.js']
 
 MODES = ('personal', 'private', 'public')

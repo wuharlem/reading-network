@@ -1,5 +1,5 @@
 // The page's script is many files joined into one function by src/build.py, so the files share names
-// that only exist once they are joined. tools/lint.js therefore checks the joined script of each mode, not the files.
+// that only exist once they are joined. scripts/lint.js therefore checks the joined script of each mode, not the files.
 const js = require("@eslint/js");
 const globals = require("globals");
 

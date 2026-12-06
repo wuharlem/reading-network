@@ -1,5 +1,5 @@
 /* every word of the interface lives here, so another language is one more column.
-   Words only the personal layer uses are in i18n-personal.js. tests/test_build.py checks that both languages have the same words and that each is used. */
+   Words only the personal layer uses are in i18n-personal.js. tests/unit/test_build.py checks that both languages have the same words and that each is used. */
 const T = {
   zh: {
     brand: "閱讀網絡",

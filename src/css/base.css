@@ -804,3 +804,20 @@ footer {
     scroll-behavior: auto !important;
   }
 }
+
+/* the navigation row */
+.nav {
+  display: flex;
+  gap: 18px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.nav a {
+  text-decoration: none;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+}
+.nav a[aria-current="page"] {
+  border-bottom-color: var(--accent);
+}

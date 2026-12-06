@@ -4,7 +4,7 @@ const { test: base, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 
-const root = path.join(__dirname, '..');
+const root = path.join(__dirname, '..', '..');
 const TYPES = { '.html': 'text/html', '.json': 'application/json' };
 
 const test = base.extend({

@@ -113,7 +113,7 @@ test.describe('public page', () => {
 
   test('footer says which version of the code and of the data this is', async ({ page, site }) => {
     await site.open();
-    const version = require('../package.json').version;
+    const version = require('../../package.json').version;
     const line = page.locator('#foot-version');
     await expect(line.locator('a').first()).toHaveText('程式 v' + version);
     await expect(line.locator('a').first()).toHaveAttribute('href', 'https://github.com/wuharlem/reading-network/releases/tag/v' + version);
@@ -249,7 +249,7 @@ test.describe('public page with data in a newer format', () => {
   test('says the page needs updating instead of guessing', async ({ page, site }) => {
     await page.goto('http://rn.test/');
     await expect(page.locator('#boot')).toContainText('格式比這個頁面新');
-    await expect(page.locator('#foot-version')).toContainText('程式 v' + require('../package.json').version);
+    await expect(page.locator('#foot-version')).toContainText('程式 v' + require('../../package.json').version);
   });
 });
 

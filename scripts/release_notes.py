@@ -1,7 +1,7 @@
 """Prints the part of CHANGELOG.md that belongs to one version, for the GitHub Release of that version.
 
-usage: python3 -I tools/release_notes.py <version>     the notes of that version (fails when CHANGELOG.md has none)
-       python3 -I tools/release_notes.py --version     the version in package.json
+usage: python3 -I scripts/release_notes.py <version>     the notes of that version (fails when CHANGELOG.md has none)
+       python3 -I scripts/release_notes.py --version     the version in package.json
 """
 import json
 import os

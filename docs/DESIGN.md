@@ -186,3 +186,13 @@
 
 - 頁尾多第三行（`#foot-version`，沿用 `.hint`）：`程式 v0.1.0 (82ee9a2) · 資料 v1.0.0`。程式版號連到這個 repo 的 Release，括號裡是部署的 commit，資料版號連到資料 repo 的 Release。資料沒寫版號就不顯示那一段。
 - 資料格式只寫在 `data/format.json` 一個地方，`data.json` 用 `format` 標格式編號。頁面遇到比自己新的格式，載入畫面會說「這份資料的格式比這個頁面新」，不硬讀。
+
+## 22. 資料夾整理（2026-12-06）
+
+只搬檔和改名，頁面沒有變。前面各節提到的舊路徑對照如下：
+
+- `src/js/public.js` 改名 `src/js/personal-stub.js`：它是公開模式頂替個人層的空函式，舊名字會讓人以為公開版的程式在裡面。
+- 導覽列的樣式從 `personal.css` 搬到 `base.css` 最後面（兩個檔接起來的順序沒變）。
+- 測試收在一起：`tests/*.py` 變成 `tests/unit/`，`e2e/` 變成 `tests/e2e/`。
+- `tools/` 只放給使用者處理資料的工具；開發和 CI 用的 `lint.js`、`release_notes.py` 搬到 `scripts/`。
+- 跟頁面一起部署的 `og.png` 從 `docs/img/` 搬到 `src/static/`。
