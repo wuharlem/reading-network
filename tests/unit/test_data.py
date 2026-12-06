@@ -3,6 +3,7 @@ from helpers import ROOT, SAMPLE, dump, load, run
 
 PUBLIC = os.path.join(ROOT, 'tools', 'make_public_data.py')
 SAMPLER = os.path.join(ROOT, 'tools', 'make_sample.py')
+UPGRADE = os.path.join(ROOT, 'tools', 'upgrade_data.py')
 
 # the format every public data.json follows; docs/DATA.md explains the same thing for people
 FORMAT = load(os.path.join(ROOT, 'data', 'format.json'))
@@ -30,6 +31,11 @@ def check_public(test, data):
         test.assertFalse(extra, '%s carries %s' % (n['id'], extra))
         if 'year' in n:
             test.assertIsInstance(n['year'], int, n['id'])
+        for field, pattern in FORMAT['codes'].items():
+            if field in n:
+                test.assertRegex(n[field], pattern, n['id'])
+        if 'level' in n:
+            test.assertIn(n['level'], FORMAT['level'], n['id'])
         for url in n.get('source', []):
             test.assertRegex(url, r'^https?://', n['id'])
     used = {x for e in data['edges'] for x in (e['source'], e['target'])}
@@ -59,19 +65,29 @@ class FormatTest(unittest.TestCase):
     def test_the_guide_for_people_names_everything_in_the_format(self):
         with open(os.path.join(ROOT, 'docs', 'DATA.md'), encoding='utf-8') as f:
             guide = f.read()
-        words = set(FORMAT['nodes']) | set(FORMAT['edges']) | set(FORMAT['how']) | set(FORMAT['aspect'])
+        words = set(FORMAT['nodes']) | set(FORMAT['edges']) | set(FORMAT['how']) | set(FORMAT['aspect']) | set(FORMAT['level'])
         words |= {spec['prefix'] for spec in FORMAT['nodes'].values()}
         words |= {f for spec in list(FORMAT['nodes'].values()) + list(FORMAT['edges'].values()) for f in spec['fields']}
         self.assertEqual(sorted(w for w in words if '`%s`' % w not in guide), [])
         self.assertIn('`version`', guide)
         self.assertIn('`format`', guide)
 
-    def test_the_page_has_english_for_every_how_and_aspect(self):
+    def test_the_page_has_words_in_both_languages_for_every_how_and_aspect(self):
         with open(os.path.join(ROOT, 'src', 'js', 'i18n.js'), encoding='utf-8') as f:
             words = f.read()
-        table = lambda name: set(re.findall(r'(\w+): "', words[words.index('const %s = {' % name):].split('};')[0]))
+        table = lambda name: set(re.findall(r'^  "?([\w-]+)"?: \["[^"]+", "[^"]+"\],$',
+                                            words[words.index('const %s = {' % name):].split('};')[0], re.M))
         self.assertEqual(table('HOW'), set(FORMAT['how']))
         self.assertEqual(table('ASP'), set(FORMAT['aspect']))
+
+    def test_the_old_words_lead_to_codes_the_format_allows(self):
+        was = load(os.path.join(ROOT, 'data', 'format-1-values.json'))
+        self.assertEqual(sorted(was['how'].values()), sorted(FORMAT['how']))
+        self.assertEqual(sorted(was['aspect'].values()), sorted(FORMAT['aspect']))
+        self.assertEqual(sorted(was['level'].values()), sorted(FORMAT['level']))
+        for kind in ('lang', 'country'):
+            for word, code in was[kind].items():
+                self.assertRegex(code, FORMAT['codes'][kind], word)
 
     def test_lineage_types_are_edge_types(self):
         self.assertLessEqual(set(FORMAT['lineage']), set(FORMAT['edges']))
@@ -96,14 +112,16 @@ class SampleDataTest(unittest.TestCase):
 
 
 FULL = {
+    'format': 2,
     'nodes': [
-        {'id': 'a-one', 'type': 'author', 'label': '甲', 'original': 'One', 'country': 'X', 'verified': True},
+        {'id': 'a-one', 'type': 'author', 'label': '甲', 'original': 'One', 'country': 'FR', 'countryNote': '生於某地',
+         'countryNoteEn': 'born somewhere', 'verified': True},
         {'id': 'a-two', 'type': 'author', 'label': '乙', 'years': '1900–1980'},
         {'id': 'a-hidden', 'type': 'author', 'label': '藏', 'hide': True},
         {'id': 'a-tr', 'type': 'author', 'label': '譯者'},
-        {'id': 'b-one', 'type': 'book', 'label': '書', 'year': 1950, 'lang': '英文', 'isbn': '9780000000002',
-         'status': '讀完', 'rating': 4.5, 'readLang': '中文', 'rec': '先讀', 'recWhy': 'because', 'byClaude': True,
-         'pickWhy': 'x', 'diff': {'lang': '高'}, 'loadEst': {'brain': '高'}, 'series': 'S', 'source': ['https://e.org/b']},
+        {'id': 'b-one', 'type': 'book', 'label': '書', 'year': 1950, 'lang': 'en', 'isbn': '9780000000002',
+         'status': 'done', 'rating': 4.5, 'readLang': 'zh', 'rec': '先讀', 'recWhy': 'because', 'byClaude': True,
+         'pickWhy': 'x', 'diff': {'lang': 'high'}, 'loadEst': {'brain': 'high'}, 'series': 'S', 'source': ['https://e.org/b']},
         {'id': 't-one', 'type': 'theme', 'label': '題', 'original': 'Theme'},
         {'id': 'm-one', 'type': 'motif', 'label': '母', 'original': 'Motif', 'question': '?'},
         {'id': 'd-1950', 'type': 'decade', 'label': '1950 年代'},
@@ -117,7 +135,7 @@ FULL = {
         {'id': 'e-5', 'type': 'decade', 'source': 'b-one', 'target': 'd-1950'},
         {'id': 'e-6', 'type': 'form', 'source': 'b-one', 'target': 'fm-one'},
         {'id': 'e-7', 'type': 'influence', 'source': 'a-one', 'target': 'a-two', 'note': '乙說過受甲影響。',
-         'how': ['自述'], 'ref': ['https://e.org/i'], 'refNote': 'READER 讀的版本才有'},
+         'how': ['own-account'], 'aspect': ['style'], 'ref': ['https://e.org/i'], 'refNote': 'READER 讀的版本才有'},
         {'id': 'e-8', 'type': 'influence', 'source': 'a-hidden', 'target': 'a-two', 'note': 'x'},
         {'id': 'e-9', 'type': 'pair', 'source': 'b-one', 'target': 'b-one', 'note': 'my pairing'},
     ],
@@ -137,7 +155,7 @@ class MakePublicDataTest(unittest.TestCase):
     def test_personal_fields_are_dropped(self):
         text = json.dumps(self.cut(), ensure_ascii=False)
         for word in ('isbn', 'status', 'rating', 'readLang', 'rec', 'byClaude', 'pickWhy', 'diff', 'loadEst',
-                     'series', 'verified', '讀完', 'private thought', 'my pairing'):
+                     'series', 'verified', 'done', 'private thought', 'my pairing'):
             self.assertNotIn(word, text)
 
     def test_personal_node_and_edge_types_are_dropped(self):
@@ -166,11 +184,21 @@ class MakePublicDataTest(unittest.TestCase):
     def test_public_fields_survive(self):
         data = self.cut()
         book = next(n for n in data['nodes'] if n['id'] == 'b-one')
-        self.assertEqual(book, {'id': 'b-one', 'type': 'book', 'label': '書', 'year': 1950, 'lang': '英文',
+        self.assertEqual(book, {'id': 'b-one', 'type': 'book', 'label': '書', 'year': 1950, 'lang': 'en',
                                 'source': ['https://e.org/b']})
         line = next(e for e in data['edges'] if e['type'] == 'influence')
         self.assertEqual(line['note'], '乙說過受甲影響。')
         self.assertEqual(line['ref'], ['https://e.org/i'])
+        self.assertEqual((line['how'], line['aspect']), (['own-account'], ['style']))
+        writer = next(n for n in data['nodes'] if n['id'] == 'a-one')
+        self.assertEqual((writer['country'], writer['countryNote'], writer['countryNoteEn']), ('FR', '生於某地', 'born somewhere'))
+
+    def test_a_file_in_the_old_format_is_refused(self):
+        old = json.loads(json.dumps(FULL))
+        del old['format']
+        p = run(PUBLIC, dump(old), dump({}))
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn('upgrade_data.py', p.stderr)
 
     def test_the_pattern_also_cleans_lists_and_refuses_to_publish_a_matching_node(self):
         full = json.loads(json.dumps(FULL))
@@ -200,6 +228,111 @@ class MakePublicDataTest(unittest.TestCase):
         cut = line(self.cut('READER'))
         self.assertNotIn('refNote', cut)
         self.assertIn('note', cut)
+
+
+OLD = {
+    'nodes': [
+        {'id': 'a-one', 'type': 'author', 'label': '甲', 'country': '美國（生於德國）', 'years': '1900–1980'},
+        {'id': 'a-two', 'type': 'author', 'label': '乙', 'country': '俄羅斯'},
+        {'id': 'a-three', 'type': 'author', 'label': '丙', 'country': '生於加拿大'},
+        {'id': 'b-one', 'type': 'book', 'label': '書', 'lang': '古希臘文', 'readLang': '中文', 'rec': '中文譯本',
+         'loadEst': {'brain': '高', 'time': '要整塊'}, 'diff': {'lang': '低', 'pre': '中'}},
+        {'id': 'f-one', 'type': 'field', 'label': '文學', 'level': '大類'},
+    ],
+    'edges': [
+        {'type': 'wrote', 'source': 'a-one', 'target': 'b-one'},
+        {'type': 'influence', 'source': 'a-one', 'target': 'a-two', 'note': 'n', 'how': ['自述', '評論'], 'aspect': ['啟蒙']},
+        {'type': 'influence', 'source': 'a-three', 'target': 'a-two', 'note': 'n'},
+        {'type': 'field', 'source': 'b-one', 'target': 'f-one'},
+    ],
+}
+
+
+class UpgradeDataTest(unittest.TestCase):
+    def upgrade(self, data):
+        out = dump({})
+        return run(UPGRADE, dump(data), out), out
+
+    def test_words_become_codes_and_everything_else_stays(self):
+        p, out = self.upgrade(OLD)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        new = load(out)
+        self.assertEqual(new['format'], 2)
+        node = {n['id']: n for n in new['nodes']}
+        self.assertEqual(node['a-one'], {'id': 'a-one', 'type': 'author', 'label': '甲', 'country': 'US',
+                                         'countryNote': '生於德國', 'countryNoteEn': 'born in Germany', 'years': '1900–1980'})
+        self.assertEqual(node['a-two']['country'], 'RU')
+        self.assertNotIn('country', node['a-three'])
+        self.assertEqual((node['a-three']['countryNote'], node['a-three']['countryNoteEn']), ('生於加拿大', 'born in Canada'))
+        self.assertEqual(node['b-one'], {'id': 'b-one', 'type': 'book', 'label': '書', 'lang': 'grc', 'readLang': 'zh',
+                                         'rec': '中文譯本', 'loadEst': {'brain': 'high', 'time': 'block'},
+                                         'diff': {'lang': 'low', 'pre': 'mid'}})
+        self.assertEqual(node['f-one']['level'], 'broad')
+        line = new['edges'][1]
+        self.assertEqual((line['how'], line['aspect'], line['note']), (['own-account', 'critics'], ['first-spark'], 'n'))
+
+    def test_the_public_part_of_the_result_follows_the_format(self):
+        p, out = self.upgrade(OLD)
+        public = dump({})
+        self.assertEqual(run(PUBLIC, out, public).returncode, 0)
+        check_public(self, load(public))
+
+    def test_a_word_without_a_code_stops_the_conversion_and_is_named(self):
+        for change, named in ((lambda d: d['nodes'][3].update(lang='火星文'), 'lang: 火星文'),
+                              (lambda d: d['nodes'][0].update(country='亞特蘭提斯'), 'country: 亞特蘭提斯'),
+                              (lambda d: d['nodes'][0].update(country='美國（住過很多地方）'), 'country note: 住過很多地方'),
+                              (lambda d: d['edges'][1].update(how=['聽說']), 'how: 聽說'),
+                              (lambda d: d['nodes'][3].update(diff={'lang': '極高'}), 'diff.lang: 極高')):
+            data = json.loads(json.dumps(OLD))
+            change(data)
+            p, out = self.upgrade(data)
+            self.assertNotEqual(p.returncode, 0, named)
+            self.assertIn(named, p.stderr)
+            self.assertEqual(load(out), {}, 'nothing is written')
+
+    def test_a_file_already_converted_is_refused(self):
+        p, out = self.upgrade(OLD)
+        again, _ = self.upgrade(load(out))
+        self.assertNotEqual(again.returncode, 0)
+        self.assertIn('format 2', again.stderr)
+
+    def test_other_top_level_keys_are_kept(self):
+        p, out = self.upgrade(dict(OLD, version=2, updated='2026-12-01'))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        new = load(out)
+        self.assertEqual((new['format'], new['version'], new['updated']), (2, 2, '2026-12-01'))
+
+    def test_empty_values_are_copied_as_they_are(self):
+        data = json.loads(json.dumps(OLD))
+        data['nodes'][0].update(country=None)
+        data['nodes'][3].update(lang='', readLang=None, diff={'lang': ''}, loadEst=None)
+        data['edges'][1].update(how=[], aspect=None)
+        p, out = self.upgrade(data)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        new = load(out)
+        self.assertIsNone(new['nodes'][0]['country'])
+        self.assertEqual([new['nodes'][3][k] for k in ('lang', 'readLang', 'diff', 'loadEst')], ['', None, {'lang': ''}, None])
+        self.assertEqual((new['edges'][1]['how'], new['edges'][1]['aspect']), ([], None))
+
+    def test_a_single_word_for_how_and_a_status_on_a_node_are_converted_too(self):
+        data = json.loads(json.dumps(OLD))
+        data['edges'][1].update(how='自述')
+        data['nodes'][3].update(status='讀完')
+        p, out = self.upgrade(data)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(load(out)['edges'][1]['how'], 'own-account')
+        self.assertEqual(load(out)['nodes'][3]['status'], 'done')
+        data['edges'][1].update(how='聽說')
+        p, out = self.upgrade(data)
+        self.assertIn('how: 聽說', p.stderr)
+        self.assertEqual(load(out), {}, 'nothing is written')
+
+    def test_every_node_and_line_is_kept_in_order(self):
+        p, out = self.upgrade(OLD)
+        new = load(out)
+        self.assertEqual([n['id'] for n in new['nodes']], [n['id'] for n in OLD['nodes']])
+        self.assertEqual([(e['type'], e['source'], e['target']) for e in new['edges']],
+                         [(e['type'], e['source'], e['target']) for e in OLD['edges']])
 
 
 class MakeSampleTest(unittest.TestCase):

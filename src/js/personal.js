@@ -5,34 +5,64 @@
 let ST = new Map(),
   db = null;
 const LSO = "reading-network-overlay-v1";
-const STATUS = ["讀完", "在讀", "擱置", "待讀"],
-  ST_EN = { 讀完: "Read", 在讀: "Reading", 擱置: "Paused", 待讀: "To read" };
-const tS = (s) => (L === "en" ? ST_EN[s] || s : s);
-const stOf = (n) => Object.assign(n.type === "book" ? { status: "待讀" } : {}, ST.get(n.id) || {});
+/* what is stored are codes; the words shown for them are [Chinese, English] */
+const STATUS = ["done", "reading", "paused", "to-read"],
+  ST_W = {
+    done: ["讀完", "Read"],
+    reading: ["在讀", "Reading"],
+    paused: ["擱置", "Paused"],
+    "to-read": ["待讀", "To read"],
+  };
+const ln = (x) => x[L === "en" ? 1 : 0];
+const tS = (s) => (ST_W[s] ? ln(ST_W[s]) : s);
+const stOf = (n) => Object.assign(n.type === "book" ? { status: "to-read" } : {}, ST.get(n.id) || {});
 const LOADK = ["brain", "emotion", "time", "notes"],
   LOADN = { brain: ["腦力", "Mind"], emotion: ["情緒", "Feeling"], time: ["時段", "Time"], notes: ["筆記", "Notes"] };
 const DIFFK = ["lang", "form", "pre"],
   DIFFN = { lang: ["語言", "Language"], form: ["形式", "Form"], pre: ["前置", "Background"] };
-const ln = (x) => x[L === "en" ? 1 : 0];
-const LOADO = {
-    brain: ["低", "中", "高"],
-    emotion: ["低", "中", "高"],
-    time: ["零碎可", "要整塊"],
-    notes: ["不用記", "要記"],
-  },
-  LV3 = ["低", "中", "高"];
+const LV3 = ["low", "mid", "high"],
+  LOADO = { brain: LV3, emotion: LV3, time: ["any", "block"], notes: ["skip", "take"] },
+  OPT_W = {
+    low: ["低", "Low"],
+    mid: ["中", "Medium"],
+    high: ["高", "High"],
+    any: ["零碎可", "In spare moments"],
+    block: ["要整塊", "Needs a stretch"],
+    skip: ["不用記", "No notes"],
+    take: ["要記", "Take notes"],
+  };
+const tO = (v) => (OPT_W[v] ? ln(OPT_W[v]) : v);
+/* entries and estimates written before the codes carry the Chinese words: they are read as the codes they stand for */
+const WAS = { 讀完: "done", 在讀: "reading", 擱置: "paused", 待讀: "to-read" };
+for (const code of Object.keys(OPT_W)) WAS[OPT_W[code][0]] = code;
+const CODED = ["status", "brain", "emotion", "time", "notes", "dlang", "dform", "dpre", "lang", "form", "pre"];
+function coded(o) {
+  if (!o || typeof o !== "object") return o;
+  const r = Object.assign({}, o);
+  for (const k of CODED) if (typeof r[k] === "string" && WAS[r[k]]) r[k] = WAS[r[k]];
+  return r;
+}
+function upgradeMine1(j) {
+  const lang = {};
+  for (const code of Object.keys(LANG)) lang[LANG[code][0]] = code;
+  for (const n of j.nodes) {
+    if (lang[n.readLang]) n.readLang = lang[n.readLang];
+    if (n.loadEst) n.loadEst = coded(n.loadEst);
+    if (n.diff) n.diff = coded(n.diff);
+  }
+}
 function marks(b, withDate) {
   if (b.type !== "book") return "";
   const s = stOf(b);
   let h = "";
-  if (s.status !== "待讀" || s.rating)
+  if (s.status !== "to-read" || s.rating)
     h +=
       '<span class="mark' +
-      (s.status === "在讀" ? " on" : "") +
+      (s.status === "reading" ? " on" : "") +
       '">' +
       esc(
         [
-          s.status !== "待讀" ? tS(s.status) : "",
+          s.status !== "to-read" ? tS(s.status) : "",
           s.rating ? "★" + s.rating : "",
           withDate && s.finished ? s.finished : "",
         ]
@@ -47,18 +77,18 @@ const finCmp = (x, y) =>
   String(stOf(y).finished || "").localeCompare(String(stOf(x).finished || "")) ||
   (stOf(y).rating || 0) - (stOf(x).rating || 0);
 const SHELF = [
-  ["mine-reading", "在讀"],
-  ["mine-paused", "擱置"],
-  ["mine-done", "讀完"],
-  ["mine-toread", "待讀"],
+  ["mine-reading", "reading"],
+  ["mine-paused", "paused"],
+  ["mine-done", "done"],
+  ["mine-toread", "to-read"],
   ["picks", ""],
 ];
 function shelfBooks(key) {
   const bs = allBooks();
   if (key === "picks") return bs.filter((b) => b.byClaude).sort((x, y) => (x.year || 9999) - (y.year || 9999));
   const s = SHELF.find((x) => x[0] === key)[1],
-    l = bs.filter((b) => stOf(b).status === s && !(s === "待讀" && b.byClaude));
-  return s === "讀完" ? l.sort(finCmp) : l.sort((x, y) => (x.year || 9999) - (y.year || 9999));
+    l = bs.filter((b) => stOf(b).status === s && !(s === "to-read" && b.byClaude));
+  return s === "done" ? l.sort(finCmp) : l.sort((x, y) => (x.year || 9999) - (y.year || 9999));
 }
 const shelfName = (x) => (x[1] ? tS(x[1]) : t("pick"));
 function shelfTabs(key) {
@@ -126,7 +156,7 @@ function myHome() {
     "</h2>" +
     shelfTabs("") +
     '<div class="two">' +
-    col(tS("在讀"), reading) +
+    col(tS("reading"), reading) +
     col(t("recent"), done) +
     "</div></section>"
   );
@@ -160,7 +190,7 @@ function myBook(b) {
       esc(s.rating || "") +
       '">',
   ]);
-  if (s.status === "讀完")
+  if (s.status === "done")
     rows.push([
       t("fin"),
       '<input id="my-fin" type="text" placeholder="2026-12-05" aria-label="' +
@@ -169,7 +199,7 @@ function myBook(b) {
         esc(s.finished || "") +
         '">',
     ]);
-  if (b.readLang) rows.push([t("readLang"), esc(b.readLang)]);
+  if (b.readLang) rows.push([t("readLang"), esc(lg(b.readLang))]);
   const tr = inn(b.id, "translated");
   if (tr.length)
     rows.push([
@@ -203,7 +233,7 @@ function myBook(b) {
           '" aria-pressed="' +
           (val === v && !soft) +
           '">' +
-          esc(v) +
+          esc(tO(v)) +
           "</button>",
       )
       .join("") +
@@ -245,8 +275,8 @@ function saveLocal() {
 async function save(id, patch, quiet) {
   const o = Object.assign({}, ST.get(id) || {}, patch);
   for (const k of Object.keys(o)) if (o[k] === undefined || o[k] === null || o[k] === "" || o[k] === false) delete o[k];
-  if (o.status === "待讀") delete o.status;
-  if (o.status !== "讀完") delete o.finished;
+  if (o.status === "to-read") delete o.status;
+  if (o.status !== "done") delete o.finished;
   const has = Object.keys(o).length > 0;
   if (has) ST.set(id, o);
   else ST.delete(id);
@@ -305,7 +335,7 @@ $("main").addEventListener("change", (ev) => {
 function useLocal(why) {
   try {
     const j = JSON.parse(localStorage.getItem(LSO) || "null");
-    if (j && j.state) ST = new Map(j.state);
+    if (j && j.state) ST = new Map(j.state.map(([id, o]) => [id, coded(o)]));
   } catch (e) {}
   note(t(why || "localNote"));
   const sn = $("store-note");
@@ -338,7 +368,7 @@ async function bootState() {
     (snap) => {
       clearTimeout(timer);
       note("");
-      const next = new Map(snap.docs.map((d) => [d.id, d.data()])),
+      const next = new Map(snap.docs.map((d) => [d.id, coded(d.data())])),
         same = stateKey(next) === stateKey(ST);
       ST = next;
       /* the database echoes every save back. When it only repeats what the page already shows there is nothing to draw,
