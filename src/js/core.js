@@ -130,13 +130,19 @@ function about(n) {
   const k = n.type === "author" ? "bio" : "intro",
     en = L === "en" && n[k + "En"],
     text = en || n[k],
-    wiki = /^https?:\/\//.test(n.wiki || "") ? n.wiki : "";
+    host = /^https:\/\/([a-z-]+)\.wikipedia\.org\/wiki\/./.exec(n.wiki || ""),
+    wiki = host ? n.wiki : "",
+    other = host && host[1].split("-")[0] !== L ? t("wikiIn")[host[1].split("-")[0]] || host[1] : "";
   if (!text && !wiki) return "";
   return (
     '<div class="about">' +
     (text ? '<p lang="' + (en ? "en" : "zh-Hant") + '">' + esc(text) + "</p>" : "") +
     (wiki
-      ? '<p class="more"><a href="' + esc(wiki) + '" target="_blank" rel="noopener">' + t("wiki") + "</a></p>"
+      ? '<p class="more"><a href="' +
+        esc(wiki) +
+        '" target="_blank" rel="noopener">' +
+        esc(t("wiki")(other)) +
+        "</a></p>"
       : "") +
     "</div>"
   );

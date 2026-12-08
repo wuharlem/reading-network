@@ -52,9 +52,23 @@ function upgradeMine1(j) {
   }
 }
 /* where to buy or borrow the reader's own edition, worked out from its ISBN (digits only go into the addresses) */
+// 欄位裡可能不只有號碼（「9789573337515（平裝）」），所以是找出號碼，不是把其他字刪掉
+function isbnOf(text) {
+  const m = String(text)
+    .toUpperCase()
+    .match(/(?<![0-9])(?:97[89](?:[- ]?[0-9]){10}|(?:[0-9][- ]?){9}[0-9X])(?![0-9X])/);
+  if (!m) return "";
+  const n = m[0].replace(/[- ]/g, ""),
+    d = [...n].map((c) => (c === "X" ? 10 : +c));
+  const ok =
+    n.length === 13
+      ? d.reduce((s, x, i) => s + x * (i % 2 ? 3 : 1), 0) % 10 === 0
+      : d.reduce((s, x, i) => s + x * (10 - i), 0) % 11 === 0;
+  return ok ? n : "";
+}
 function findLinks(isbn) {
-  const n = String(isbn).replace(/[^0-9Xx]/g, "");
-  if (!/^(97[89])?[0-9]{9}[0-9Xx]$/.test(n)) return "";
+  const n = isbnOf(isbn);
+  if (!n) return "";
   const a = (href, label) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + "</a>";
   return (
     '<span class="est"> · ' +

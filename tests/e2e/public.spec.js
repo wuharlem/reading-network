@@ -96,7 +96,7 @@ test.describe('public page', () => {
     await page.locator('#lang-btn').click();
     await expect(page.locator('.about p').first()).toHaveText(node('a-camus').bioEn);
     await expect(page.locator('.about p').first()).toHaveAttribute('lang', 'en');
-    await expect(page.locator('.about .more a')).toHaveText('Wikipedia article →');
+    await expect(page.locator('.about .more a')).toHaveText('Wikipedia article (in Chinese) →');
     await expect(page.locator('.onmap')).toContainText('Draws on');
     await page.goto('http://rn.test/#b-letranger');
     await expect(page.locator('.about p')).toHaveText(node('b-letranger').introEn);

@@ -207,9 +207,9 @@ test.describe('personal page when the database cannot be reached', () => {
 
 test.describe('personal page with a book whose edition is known', () => {
   const os = require('os');
-  const file = path.join(os.tmpdir(), 'rn-isbn-data.json');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rn-isbn-')), 'data.json');
   const sample = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'sample', 'data.json'), 'utf8'));
-  sample.nodes.find(n => n.id === 'b-1984').isbn = '978-0-452-28423-4';
+  sample.nodes.find(n => n.id === 'b-1984').isbn = '978-0-452-28423-4（平裝）';
   sample.nodes.find(n => n.id === 'b-letranger').isbn = '"><img src=x>';
   fs.writeFileSync(file, JSON.stringify(sample));
   test.use({ mode: 'personal', dataFile: file });
