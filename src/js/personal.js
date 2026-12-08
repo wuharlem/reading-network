@@ -51,6 +51,20 @@ function upgradeMine1(j) {
     if (n.diff) n.diff = coded(n.diff);
   }
 }
+/* where to buy or borrow the reader's own edition, worked out from its ISBN (digits only go into the addresses) */
+function findLinks(isbn) {
+  const n = String(isbn).replace(/[^0-9Xx]/g, "");
+  if (!/^(97[89])?[0-9]{9}[0-9Xx]$/.test(n)) return "";
+  const a = (href, label) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + "</a>";
+  return (
+    '<span class="est"> · ' +
+    [
+      a("https://search.books.com.tw/search/query/key/" + n, t("buy")),
+      a("https://search.worldcat.org/search?q=bn%3A" + n, t("borrow")),
+    ].join(" · ") +
+    "</span>"
+  );
+}
 function marks(b, withDate) {
   if (b.type !== "book") return "";
   const s = stOf(b);
@@ -208,7 +222,7 @@ function myBook(b) {
         .map((e) => link(N.get(e.source)) + (e.note ? '<span class="est">（' + esc(e.note) + "）</span>" : ""))
         .join(sep),
     ]);
-  if (b.isbn) rows.push(["ISBN", esc(b.isbn)]);
+  if (b.isbn) rows.push(["ISBN", esc(b.isbn) + findLinks(b.isbn)]);
   if (b.series) rows.push([t("series"), esc(b.series)]);
   const fm = out(b.id, "form").map((e) => name(N.get(e.target)));
   if (fm.length) rows.push([t("form"), esc(fm.join(sep))]);

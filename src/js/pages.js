@@ -122,6 +122,28 @@ function motifBooks(mid) {
   for (const e of inn(mid, "motif")) for (const b of inn(e.source, "theme")) s.add(b.source);
   return [...s].map((id) => N.get(id));
 }
+/* where a writer stands in this network, in one line: the books here, and the nearest names up and down the lines */
+function onMap(a, bs) {
+  const names = (l) => {
+    const seen = [...new Map(l.map((x) => [x.o.id, x.o])).values()];
+    return seen.length
+      ? seen
+          .slice(0, 3)
+          .map(link)
+          .join(L === "zh" ? "、" : ", ") + (seen.length > 3 ? t("andMore")(seen.length) : "")
+      : "";
+  };
+  const u = names(ups(a.id)),
+    d = names(downs(a.id));
+  if (!u && !d) return "";
+  return (
+    '<p class="hint onmap">' +
+    [bs.length ? esc(t("booksHere")(bs.length)) : "", u ? t("drawsOn") + " " + u : "", d ? t("shaped") + " " + d : ""]
+      .filter(Boolean)
+      .join(" · ") +
+    "</p>"
+  );
+}
 function authorPage(a) {
   const bs = booksOf(a.id).sort((x, y) => (x.year || 9999) - (y.year || 9999));
   const aw = out(a.id, "award").map((e) => name(N.get(e.target)) + (e.note ? " " + e.note : ""));
@@ -135,7 +157,9 @@ function authorPage(a) {
       esc([alt(a), life(a)].filter(Boolean).join(" · ")) +
         (PRIVATE && a.byClaude ? ' <span class="mark pick">' + t("pick") + "</span>" : ""),
     ) +
+    about(a) +
     (aw.length ? "<dl><dt>" + t("award") + "</dt><dd>" + esc(aw.join(L === "zh" ? "；" : "; ")) + "</dd></dl>" : "") +
+    onMap(a, bs) +
     treeSvg(a.id) +
     (function () {
       const u = ups(a.id),
@@ -296,6 +320,7 @@ function bookPage(b) {
       "</span>" +
       (b.pickWhy ? ' <span lang="zh-Hant">' + esc(b.pickWhy) + "</span>" : "") +
       "</p>";
+  h += about(b);
   if (rows.length) h += "<dl>" + rows.map((r) => "<dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd>").join("") + "</dl>";
   h += myBook(b);
   h +=

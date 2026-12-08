@@ -821,3 +821,28 @@ footer {
 .nav a[aria-current="page"] {
   border-bottom-color: var(--accent);
 }
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  max-width: 38em;
+}
+.about p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.85;
+}
+.about .more {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.about .more a {
+  color: var(--ink-soft);
+}
+.about .more a:hover {
+  color: var(--accent);
+}
+.onmap a {
+  color: var(--ink);
+}

@@ -69,6 +69,42 @@ test.describe('public page', () => {
     expect(await page.locator('.lines .src a').count()).toBeGreaterThanOrEqual(withRef.length);
   });
 
+  test('author page says who the writer is, links to Wikipedia and places him in the network', async ({ page, site }) => {
+    const camus = node('a-camus');
+    await site.open('a-camus');
+    await expect(page.locator('.about p').first()).toHaveText(camus.bio);
+    await expect(page.locator('.about p').first()).toHaveAttribute('lang', 'zh-Hant');
+    await expect(page.locator('.about .more a')).toHaveAttribute('href', camus.wiki);
+    const up = lines.filter(e => e.target === 'a-camus').map(e => e.source);
+    expect(up.length).toBeGreaterThan(0);
+    await expect(page.locator('.onmap')).toContainText('承自');
+    await expect(page.locator('.onmap a[href="#' + up[0] + '"]')).toBeVisible();
+    await site.open('a-kafka'); // nothing written about him in the sample: no empty box
+    await expect(page.locator('.about')).toHaveCount(0);
+  });
+
+  test('book page opens with a short introduction', async ({ page, site }) => {
+    await site.open('b-letranger');
+    await expect(page.locator('.about p')).toHaveText(node('b-letranger').intro);
+    await expect(page.locator('.about .more')).toHaveCount(0);
+    await site.open('b-1984');
+    await expect(page.locator('.about')).toHaveCount(0);
+  });
+
+  test('English page shows the English text where there is one, the Chinese one marked as Chinese where there is not', async ({ page, site }) => {
+    await site.open('a-camus');
+    await page.locator('#lang-btn').click();
+    await expect(page.locator('.about p').first()).toHaveText(node('a-camus').bioEn);
+    await expect(page.locator('.about p').first()).toHaveAttribute('lang', 'en');
+    await expect(page.locator('.about .more a')).toHaveText('Wikipedia article →');
+    await expect(page.locator('.onmap')).toContainText('Draws on');
+    await page.goto('http://rn.test/#b-letranger');
+    await expect(page.locator('.about p')).toHaveText(node('b-letranger').introEn);
+    await page.goto('http://rn.test/#a-kundera');
+    await expect(page.locator('.about p').first()).toHaveText(node('a-kundera').bio);
+    await expect(page.locator('.about p').first()).toHaveAttribute('lang', 'zh-Hant');
+  });
+
   test('book page links to its writer and themes', async ({ page, site }) => {
     await site.open('b-1984');
     const writer = node(data.edges.find(e => e.type === 'wrote' && e.target === 'b-1984').source);
