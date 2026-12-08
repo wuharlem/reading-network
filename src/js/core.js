@@ -125,6 +125,28 @@ function place(a) {
 /* a question in the reader's language where the data has one (questionEn), with the lang attribute that matches */
 const ask = (m) => (L === "en" && m.questionEn ? m.questionEn : m.question);
 const askLang = (m) => (L === "en" && m.questionEn ? "en" : "zh-Hant");
+/* the short text about a writer (bio) or a book (intro), in the reader's language where the data has it (bioEn, introEn) */
+function about(n) {
+  const k = n.type === "author" ? "bio" : "intro",
+    en = L === "en" && n[k + "En"],
+    text = en || n[k],
+    host = /^https:\/\/([a-z-]+)\.wikipedia\.org\/wiki\/./.exec(n.wiki || ""),
+    wiki = host ? n.wiki : "",
+    other = host && host[1].split("-")[0] !== L ? t("wikiIn")[host[1].split("-")[0]] || host[1] : "";
+  if (!text && !wiki) return "";
+  return (
+    '<div class="about">' +
+    (text ? '<p lang="' + (en ? "en" : "zh-Hant") + '">' + esc(text) + "</p>" : "") +
+    (wiki
+      ? '<p class="more"><a href="' +
+        esc(wiki) +
+        '" target="_blank" rel="noopener">' +
+        esc(t("wiki")(other)) +
+        "</a></p>"
+      : "") +
+    "</div>"
+  );
+}
 const life = (a) => [place(a), a.years].filter(Boolean).join(" · ");
 function host(u) {
   try {

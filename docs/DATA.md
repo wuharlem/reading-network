@@ -17,14 +17,16 @@ The page reads one file, `data.json`, shaped `{"format": 2, "version": "2.0.0", 
 
 | type | id 前綴 | 其他欄位 |
 |---|---|---|
-| `book` 書 | `b-` | `year` 原作首次出版年（數字）、`lang` 原文語言代碼、`source` 來源網址陣列 |
-| `author` 作者 | `a-` | `country` 國家代碼、`countryNote` 跟國家有關的補充（如 `生於德國`）、`countryNoteEn` 同一句的英文、`years` 生卒年（如 `1883–1924`）、`source` |
+| `book` 書 | `b-` | `year` 原作首次出版年（數字）、`lang` 原文語言代碼、`intro` 一兩句簡介、`introEn` 同一段的英文（選填）、`source` 來源網址陣列 |
+| `author` 作者 | `a-` | `country` 國家代碼、`countryNote` 跟國家有關的補充（如 `生於德國`）、`countryNoteEn` 同一句的英文、`years` 生卒年（如 `1883–1924`）、`bio` 兩三句作者介紹、`bioEn` 同一段的英文（選填）、`wiki` 維基百科條目的網址（`https://<語言>.wikipedia.org/wiki/<條目>`，其他網址不會顯示）、`source` |
 | `theme` 主題 | `t-` | |
 | `motif` 母題 | `m-` | `question` 這個母題在問的問題；`questionEn` 同一個問題的英文（選填，英文介面顯示）；把相近的主題收在一起 |
 | `field` 領域 | `f-` | `level`：`broad`（大類）或 `genre`（文類） |
 | `award` 獎項 | `aw-` | |
 
 每個節點至少要有一條連線。沒有任何連線的節點不該出現在公開資料裡，`tools/make_public_data.py` 會自動丟掉。
+
+`intro` 和 `bio` 是自己寫的短文，不是貼來的：書封文案是出版社的，維基百科是 CC BY-SA，照抄進來都會跟這份資料的授權衝突。用自己的話寫，事實要查得到，查的頁面放進 `source`；`wiki` 給讀者一個往下讀的連結。書的簡介只寫到書封文案會說的程度，不寫情節轉折和結局。英文介面有 `introEn`、`bioEn` 就顯示英文，沒有就顯示中文。
 
 `lang` 寫 ISO 639 的語言代碼，小寫兩到三個字母：`en`、`fr`、`zh`、`grc`（古希臘文）。
 

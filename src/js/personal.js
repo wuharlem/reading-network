@@ -51,6 +51,34 @@ function upgradeMine1(j) {
     if (n.diff) n.diff = coded(n.diff);
   }
 }
+/* where to buy or borrow the reader's own edition, worked out from its ISBN (digits only go into the addresses) */
+// 欄位裡可能不只有號碼（「9789573337515（平裝）」），所以是找出號碼，不是把其他字刪掉
+function isbnOf(text) {
+  const m = String(text)
+    .toUpperCase()
+    .match(/(?<![0-9])(?:97[89](?:[- ]?[0-9]){10}|(?:[0-9][- ]?){9}[0-9X])(?![0-9X])/);
+  if (!m) return "";
+  const n = m[0].replace(/[- ]/g, ""),
+    d = [...n].map((c) => (c === "X" ? 10 : +c));
+  const ok =
+    n.length === 13
+      ? d.reduce((s, x, i) => s + x * (i % 2 ? 3 : 1), 0) % 10 === 0
+      : d.reduce((s, x, i) => s + x * (10 - i), 0) % 11 === 0;
+  return ok ? n : "";
+}
+function findLinks(isbn) {
+  const n = isbnOf(isbn);
+  if (!n) return "";
+  const a = (href, label) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + "</a>";
+  return (
+    '<span class="est"> · ' +
+    [
+      a("https://search.books.com.tw/search/query/key/" + n, t("buy")),
+      a("https://search.worldcat.org/search?q=bn%3A" + n, t("borrow")),
+    ].join(" · ") +
+    "</span>"
+  );
+}
 function marks(b, withDate) {
   if (b.type !== "book") return "";
   const s = stOf(b);
@@ -208,7 +236,7 @@ function myBook(b) {
         .map((e) => link(N.get(e.source)) + (e.note ? '<span class="est">（' + esc(e.note) + "）</span>" : ""))
         .join(sep),
     ]);
-  if (b.isbn) rows.push(["ISBN", esc(b.isbn)]);
+  if (b.isbn) rows.push(["ISBN", esc(b.isbn) + findLinks(b.isbn)]);
   if (b.series) rows.push([t("series"), esc(b.series)]);
   const fm = out(b.id, "form").map((e) => name(N.get(e.target)));
   if (fm.length) rows.push([t("form"), esc(fm.join(sep))]);

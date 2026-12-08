@@ -3,6 +3,13 @@
 程式的版號照 [Semantic Versioning](https://semver.org/lang/zh-TW/)：改了資料格式或建置指令而且舊的不能用，升第一碼；加功能升第二碼；修 bug 升第三碼。
 版號寫在 `package.json`。合併到 `main` 時，如果這個版號還沒發過，GitHub Actions 會自動打 tag、發 Release，內容就是下面那一節。資料有自己的版號，見 [reading-network-data](https://github.com/wuharlem/reading-network-data)。
 
+## v1.1.0 (2026-12-08)
+
+- 作者頁多了一段作者介紹（`bio`）、維基百科連結（`wiki`），和一行「在這裡的位置」：這裡有幾本書、承自誰、影響了誰，從網絡算出來。
+- 書頁在書名下面多了一兩句簡介（`intro`）。
+- 資料格式第 2 版加了選填欄位：書 `intro`、`introEn`，作者 `bio`、`bioEn`、`wiki`。舊資料不用改；沒有這些欄位的節點頁面跟以前一樣。英文介面有英文版就顯示英文，沒有就顯示中文。
+- 個人模式：ISBN 後面多了兩個由 ISBN 算出來的連結（書店搜尋、WorldCat 找圖書館）。ISBN 仍然只在個人層。
+
 ## v1.0.0 (2026-12-06)
 
 第一個穩定版。頁面功能跟 v0.2.0 一樣，沒有新增或拿掉東西；升到 1.0.0 的意思是下面這幾樣從現在起算是對外的約定，要改而且舊的不能用時會升第一碼：

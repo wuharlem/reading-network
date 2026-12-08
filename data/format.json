@@ -2,8 +2,8 @@
   "format": 2,
   "about": "The one description of a public data.json that programs read. docs/DATA.md explains it for people. tools/make_public_data.py, the tests, the page (the format number it accepts) and the data repository's validator all follow this file. A data.json carries this number as \"format\"; its own \"version\" is the version of the dataset, not of the format. From format 2 on, values that programs compare are codes, not words: lang is an ISO 639 code, country an ISO 3166 two-letter code or an x- code of our own for a state that has none, and how, aspect and level come from the lists here. \"codes\" gives the patterns lang and country must match. data/format-1-values.json lists what format 1 wrote instead.",
   "nodes": {
-    "book": { "prefix": "b-", "fields": ["label", "original", "year", "lang", "source"] },
-    "author": { "prefix": "a-", "fields": ["label", "original", "country", "countryNote", "countryNoteEn", "years", "source"] },
+    "book": { "prefix": "b-", "fields": ["label", "original", "year", "lang", "intro", "introEn", "source"] },
+    "author": { "prefix": "a-", "fields": ["label", "original", "country", "countryNote", "countryNoteEn", "years", "bio", "bioEn", "wiki", "source"] },
     "theme": { "prefix": "t-", "fields": ["label", "original"] },
     "motif": { "prefix": "m-", "fields": ["label", "original", "question", "questionEn"] },
     "field": { "prefix": "f-", "fields": ["label", "original", "level"] },

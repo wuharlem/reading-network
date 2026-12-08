@@ -204,3 +204,28 @@ test.describe('personal page when the database cannot be reached', () => {
     expect((await stored(page)).state).toEqual([['b-1984', { status: 'reading' }]]);
   });
 });
+
+test.describe('personal page with a book whose edition is known', () => {
+  const os = require('os');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rn-isbn-')), 'data.json');
+  const sample = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'sample', 'data.json'), 'utf8'));
+  sample.nodes.find(n => n.id === 'b-1984').isbn = '978-0-452-28423-4（平裝）';
+  sample.nodes.find(n => n.id === 'b-letranger').isbn = '"><img src=x>';
+  fs.writeFileSync(file, JSON.stringify(sample));
+  test.use({ mode: 'personal', dataFile: file });
+
+  test('the ISBN comes with places to buy and to borrow that edition', async ({ page, site }) => {
+    await site.open('b-1984');
+    const row = page.locator('dd', { hasText: '978-0-452-28423-4' });
+    await expect(row.locator('a')).toHaveCount(2);
+    await expect(row.locator('a').nth(0)).toHaveAttribute('href', 'https://search.books.com.tw/search/query/key/9780452284234');
+    await expect(row.locator('a').nth(1)).toHaveAttribute('href', 'https://search.worldcat.org/search?q=bn%3A9780452284234');
+  });
+
+  test('something that is not an ISBN gets no links and stays text', async ({ page, site }) => {
+    await site.open('b-letranger');
+    await expect(page.locator('dd', { hasText: '"><img src=x>' })).toBeVisible();
+    await expect(page.locator('dd img')).toHaveCount(0);
+    await expect(page.locator('dd a[href*="books.com.tw"]')).toHaveCount(0);
+  });
+});
