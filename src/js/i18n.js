@@ -36,6 +36,7 @@ const T = {
     findNone: (q) => "這張圖上沒有「" + q + "」",
     maps: "地圖",
     noYear: "年代不明",
+    bce: (y) => "前" + y,
     mapLanes: "譜系時間軸",
     mapSun: "主題旭日圖",
     mapLanesSub: "橫的是時間（作者在這裡最早一本書的出版年），直的是寫作語言，一條語言一道。弧線是影響。",
@@ -163,6 +164,7 @@ const T = {
     findNone: (q) => 'Not on this map: "' + q + '"',
     maps: "Maps",
     noYear: "Period unknown",
+    bce: (y) => y + " BC",
     mapLanes: "Lineage on a timeline",
     mapSun: "Sunburst of themes",
     mapLanesSub:

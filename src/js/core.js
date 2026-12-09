@@ -148,6 +148,26 @@ function about(n) {
   );
 }
 const life = (a) => [place(a), a.years].filter(Boolean).join(" · ");
+/* the year a writer was born, read from `years`: 「1883–1924」 → 1883, 「約50–約135」 → 50, 「約前384–前322」 → -384, "384–322 BC" → -384.
+   Years before the common era come back negative. No birth year (「–1961」, an empty field, a century) → null. */
+const BCE = /前|B\.?\s?C/i;
+function birthYear(years) {
+  const [born = "", died = ""] = String(years || "").split(/[–—]|(?<=[\d\sA-Za-z.])-/);
+  const m = /(\d{1,4})(?!\d|\s*(?:世紀|st|nd|rd|th))/i.exec(born);
+  if (!m) return null;
+  const before = BCE.test(born) || /-\s*\d/.test(born) || (BCE.test(died) && !/A\.?D|C\.?E/i.test(born));
+  return before ? -m[1] : +m[1];
+}
+/* where a writer sits on the timeline: the earliest book of theirs here that has a year, else thirty years after their birth */
+function yearOfAuthor(a) {
+  let y = Infinity;
+  for (const b of booksOf(a.id)) if (b.year && b.year < y) y = b.year;
+  if (y !== Infinity) return y;
+  const born = birthYear(a.years);
+  return born == null ? null : born + 30;
+}
+/* a year as the reader sees it: 1913, 前354 / 354 BC */
+const yearText = (y) => (y < 0 ? t("bce")(-y) : String(y));
 function host(u) {
   try {
     return new URL(u).hostname.replace(/^www\./i, "");
