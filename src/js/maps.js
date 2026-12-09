@@ -84,15 +84,6 @@ function langOfAuthor(a) {
     }
   return best;
 }
-function yearOfAuthor(a) {
-  let y = Infinity;
-  for (const b of booksOf(a.id)) if (b.year && b.year < y) y = b.year;
-  if (y === Infinity) {
-    const m = /(-?\d{3,4})/.exec(a.years || "");
-    if (m) y = +m[1] + 30;
-  }
-  return y === Infinity ? null : y;
-}
 const ownAuthor = (a) => (booksOf(a.id).some((b) => stOf(b).status !== "to-read") ? 1 : 0);
 /* search inside a map: type a writer or a book, pick one, and the map moves to it and lights it up.
    opts.items(q) returns [{id, k (kind label), name, o (second line)}]; opts.pick(id) does the moving. The box itself is combobox() in search.js. */

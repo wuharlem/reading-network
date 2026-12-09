@@ -148,6 +148,37 @@ function about(n) {
   );
 }
 const life = (a) => [place(a), a.years].filter(Boolean).join(" · ");
+/* the year a writer was born, read from `years`: 「1883–1924」 → 1883, 「約50–約135」 → 50, 「約前384–前322」 → -384, "384–322 BC" → -384.
+   Years before the common era come back negative. No birth year (「–1961」, "d. 1961", an empty field, a century) → null.
+   The two halves are split at a dash; a plain hyphen splits only after the first year, and one before it is a minus sign
+   (「-384–-322」), unless the field has nothing else to split at (「?-1961」 is a death year). */
+const ERA_BEFORE = /前|\bB\.?C\.?(?:E\.?)?(?![a-z])/i,
+  ERA_COMMON = /\b(?:A\.?D\.?|C\.?E\.?)(?![a-z])/i,
+  NOT_A_YEAR = "(?!\\d|\\s*(?:世紀|月|日|st\\b|nd\\b|rd\\b|th\\b))";
+function birthYear(years) {
+  const s = String(years || "").replace(/−/g, "-");
+  const cut = /^(.*?)[–—](.*)$/.exec(s) || /^(.*?\d[^\d-]*)-(.*)$/.exec(s);
+  const born = cut ? cut[1] : s,
+    died = cut ? cut[2] : "";
+  if (!cut && /^\D*-|\bd\.|died|before|卒|歿|逝/i.test(s)) return null;
+  const found = [...born.matchAll(new RegExp("(?<!\\d)(\\d{1,4})" + NOT_A_YEAR, "gi"))].map((m) => m[1]);
+  const y = found.find((v) => v.length > 2) || found[0];
+  if (!y) return null;
+  const before = ERA_BEFORE.test(born) || /-\s*\d/.test(born) || (ERA_BEFORE.test(died) && !ERA_COMMON.test(born));
+  return before ? -y : +y;
+}
+/* where a writer sits on the timeline: the earliest book of theirs here that has a year, else thirty years after their birth
+   (there is no year 0, so a count that crosses from before the common era skips it) */
+function yearOfAuthor(a) {
+  let y = Infinity;
+  for (const b of booksOf(a.id)) if (b.year && b.year < y) y = b.year;
+  if (y !== Infinity) return y;
+  const born = birthYear(a.years);
+  if (born == null) return null;
+  return born < 0 && born + 30 >= 0 ? born + 31 : born + 30;
+}
+/* a year as the reader sees it: 1913, 前354 / 354 BC */
+const yearText = (y) => (y < 0 ? t("bce")(-y) : String(y));
 function host(u) {
   try {
     return new URL(u).hostname.replace(/^www\./i, "");

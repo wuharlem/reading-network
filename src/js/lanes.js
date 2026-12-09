@@ -181,7 +181,7 @@ function drawLanes() {
   ns.append("text")
     .attr("class", "it")
     .text((d) => name(d.n));
-  ns.append("title").text((d) => name(d.n) + (d.year != null ? " · " + d.year : ""));
+  ns.append("title").text((d) => name(d.n) + (d.year != null ? " · " + yearText(d.year) : ""));
   const rank = rows.slice().sort((a, b) => b.own - a.own || deg.get(b.id) - deg.get(a.id));
   let focus = null,
     zt = 0;
@@ -272,7 +272,11 @@ function drawLanes() {
       '<p class="who">' +
       link(d.n) +
       ' <span class="by">' +
-      esc([life(d.n), d.lang !== "?" ? lg(d.lang) : "", d.year != null ? d.year : ""].filter(Boolean).join(" · ")) +
+      esc(
+        [life(d.n), d.lang !== "?" ? lg(d.lang) : "", d.year != null ? yearText(d.year) : ""]
+          .filter(Boolean)
+          .join(" · "),
+      ) +
       "</span></p>" +
       (up.length
         ? '<span class="cap"><i class="sw up" aria-hidden="true"></i>' +

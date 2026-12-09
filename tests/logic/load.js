@@ -47,6 +47,9 @@ const NAMES = [
   "questionsOf",
   "alongside",
   "treeSvg",
+  "birthYear",
+  "yearOfAuthor",
+  "yearText",
 ];
 
 /* nodes: {id: {type, label, …}}; edges: "type source target" or [type, source, target, {more fields}] */
