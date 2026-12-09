@@ -22,6 +22,25 @@ test("birth year: read from the first half of `years`, whatever its length or er
     ["–1961", null],
     ["前5世紀", null],
     ["5th century BC", null],
+    ["1883年-1924年", 1883],
+    ["50年-135年", 50],
+    ["1883?-1924", 1883],
+    ["-1961", null],
+    ["?-1961", null],
+    ["不詳-1961", null],
+    ["不詳–1961", null],
+    ["d. 1961", null],
+    ["卒於1961", null],
+    ["b. c. 1340–1400", 1340],
+    ["December 384–322 BC", -384],
+    ["c. -384–-322", -384],
+    ["約 -384–-322", -384],
+    ["-384--322", -384],
+    ["\u2212384–\u2212322", -384],
+    ["3 July 1883 – 3 June 1924", 1883],
+    ["1883年7月3日–1924年6月3日", 1883],
+    ["12345–", null],
+    ["384–322 BCE", -384],
     ["", null],
     [undefined, null],
   ];
@@ -35,6 +54,8 @@ test("place on the timeline: the earliest dated book, else thirty years after bi
       aristotle: author({ years: "約前384–前322" }),
       kafka: author({ years: "1883–1924" }),
       late: author({ years: "–1961" }),
+      augustus: author({ years: "前63–14" }),
+      ovid: author({ years: "前30–14" }),
       blank: author(),
       undated: book(),
       trial: book({ year: 1925 }),
@@ -48,6 +69,8 @@ test("place on the timeline: the earliest dated book, else thirty years after bi
   assert.equal(at("kafka"), 1925);
   assert.equal(at("late"), null);
   assert.equal(at("blank"), null);
+  assert.equal(at("augustus"), -33);
+  assert.equal(at("ovid"), 1, "there is no year 0");
 });
 
 test("a year before the common era is written out in the reader's language", () => {
