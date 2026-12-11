@@ -87,9 +87,9 @@ function render() {
         '<p class="fromhere"><a href="#path:' + encodeURIComponent(n.id) + '%3E">' + t("pathFromHere") + "</a></p>",
       );
   }
-  /* a page opened just now starts at its top; one come back to is put where the reader left it */
-  if (was) window.scrollTo(0, was.y || 0);
-  else if (!first) window.scrollTo(0, 0);
+  /* a page opened just now starts at its top; one come back to is put where the reader left it; one drawn again in place stays put */
+  if (was && !trailSame) window.scrollTo(0, was.y || 0);
+  else if (!was && !first) window.scrollTo(0, 0);
   if (!first) main.focus({ preventScroll: true });
   first = false;
   /* each page gets its own tab title, so tabs, history and bookmarks can be told apart */

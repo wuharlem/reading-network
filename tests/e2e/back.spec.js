@@ -13,6 +13,12 @@ const scrollTo = async (page, y) => {
   return scrollY(page);
 };
 // what the timeline is zoomed to: scale, and where it was moved to in whole pixels (the page keeps no finer than that)
+// bring a link into view the way a reader would, and say where the page then stands
+const scrollToLink = async (page, link) => {
+  await link.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(250);
+  return scrollY(page);
+};
 const zoomOf = page =>
   page.evaluate(() => {
     const z = window.d3.zoomTransform(document.querySelector('#map svg'));
@@ -35,9 +41,10 @@ test.describe('going back', () => {
 
   test('the back link returns the reader to where they had scrolled', async ({ page, site }) => {
     await site.open('a-kafka');
-    const y = await scrollTo(page, 600);
+    const link = page.locator('main a[href^="#a-"]').last();
+    const y = await scrollToLink(page, link);
     expect(y).toBeGreaterThan(200);
-    await page.locator('main a[href^="#a-"]').last().click();
+    await link.click();
     await expect(page.locator('#go-back')).toBeVisible();
     expect(await scrollY(page)).toBe(0);
     await page.locator('#go-back').click();
@@ -47,8 +54,10 @@ test.describe('going back', () => {
 
   test("the browser's own back and forward buttons do the same", async ({ page, site }) => {
     await site.open('a-kafka');
-    const y = await scrollTo(page, 500);
-    await page.locator('main a[href^="#a-"]').last().click();
+    const link = page.locator('main a[href^="#a-"]').last();
+    const y = await scrollToLink(page, link);
+    expect(y).toBeGreaterThan(200);
+    await link.click();
     await expect(page.locator('#go-back')).toBeVisible();
     const y2 = await scrollTo(page, 300);
     expect(y2).toBeGreaterThan(0);
@@ -122,6 +131,50 @@ test.describe('going back', () => {
     expect(await zoomOf(page)).toBe(zoom);
   });
 
+  test('a link to the page already shown keeps what that page was showing', async ({ page, site }) => {
+    await site.open('map-lanes');
+    await page.locator('#map-q').fill('Kafka');
+    await page.locator('#map-q-list li').first().click();
+    const zoom = await zoomOf(page);
+    const y = await scrollTo(page, 200);
+    await page.locator('#nav a[href="#map-lanes"]').evaluate(a => a.click());
+    await page.locator('#nav a[href="#path"]').evaluate(a => a.click());
+    await expect(page).toHaveURL(/#path$/);
+    await page.goBack();
+    await expect(page.locator('#map-info .who')).toContainText(node('a-kafka').label);
+    expect(await zoomOf(page)).toBe(zoom);
+    expect(await scrollY(page)).toBe(y);
+  });
+
+  test('in a window of another width the timeline keeps the writer but lets the zoom go', async ({ page, site }) => {
+    await site.open('map-lanes');
+    await page.locator('#map-q').fill('Kafka');
+    await page.locator('#map-q-list li').first().click();
+    await page.locator('#map-info .who a').click();
+    await expect(page).toHaveURL(/#a-kafka$/);
+    await page.setViewportSize({ width: 800, height: 500 });
+    await page.goBack();
+    await expect(page.locator('#map-info .who')).toContainText(node('a-kafka').label);
+    expect(await zoomOf(page)).toBe('1 0 0');
+  });
+
+  test('a place scrolled to just before leaving is not lost', async ({ page, site }) => {
+    await site.open('a-kafka');
+    // scroll and follow a link in the same breath, before the page's own wait to write the place down is over
+    const y = await page.evaluate(() => {
+      window.scrollTo(0, 450);
+      const to = window.scrollY;
+      document.querySelector('main a[href^="#b-"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      document.querySelector('main a[href^="#b-"]').click();
+      return Math.round(to);
+    });
+    expect(y).toBeGreaterThan(200);
+    await expect(page.locator('#go-back')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('h1')).toHaveText(node('a-kafka').label);
+    expect(await scrollY(page)).toBe(y);
+  });
+
   test('the timeline come back to with nothing picked shows nothing picked', async ({ page, site }) => {
     await site.open('map-lanes');
     await page.locator('#nav a[href="#path"]').click();
@@ -151,6 +204,28 @@ test.describe('going back', () => {
     await expect(page.locator('.map svg .sun.book')).toHaveCount(books);
     await expect(page.locator('.map svg .sun.book.sel').first()).toBeVisible();
     await expect(page.locator('#map-info .who a').first()).toHaveText(title);
+  });
+});
+
+test.describe('going back on the personal page', () => {
+  test.use({ mode: 'personal' });
+
+  test('saving a reading status draws the page again without moving the reader', async ({ page, site }) => {
+    await site.open('b-1984');
+    await page.locator('main a[href^="#a-"]').first().click();
+    await page.locator('main a[href="#b-1984"]').first().click();
+    await expect(page.locator('button[data-st="reading"]')).toBeVisible();
+    const y = await scrollTo(page, 250);
+    expect(y).toBeGreaterThan(100);
+    // a second scroll and the save in the same breath: the place written down is still the earlier one
+    const now = await page.evaluate(() => {
+      window.scrollTo(0, 120);
+      document.querySelector('button[data-st="reading"]').click();
+      return Math.round(window.scrollY);
+    });
+    await expect(page.locator('button[data-st="reading"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(await scrollY(page)).toBe(now);
+    await expect(page.locator('#go-back')).toBeVisible();
   });
 });
 

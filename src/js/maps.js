@@ -11,12 +11,12 @@ let mapSel = null,
 function mapBack(m) {
   mapSel = typeof m.sel === "string" ? m.sel : null;
   if (typeof m.at === "string") sunAt = m.at;
-  mapZoom = [m.k, m.x, m.y].every(Number.isFinite) && m.k >= 1 ? m : null;
+  mapZoom = [m.k, m.x, m.y, m.w].every(Number.isFinite) && m.k >= 1 ? m : null;
 }
-/* write on the history entry what the map is showing now; zoom is the timeline's d3 transform */
-function mapKeep(zoom) {
+/* write on the history entry what the map is showing now; zoom is the timeline's d3 transform and w the width it was drawn at */
+function mapKeep(zoom, w) {
   const m = { sel: mapSel, at: sunAt };
-  if (zoom) Object.assign(m, { k: +zoom.k.toFixed(3), x: Math.round(zoom.x), y: Math.round(zoom.y) });
+  if (zoom) Object.assign(m, { k: +zoom.k.toFixed(3), x: Math.round(zoom.x), y: Math.round(zoom.y), w });
   trailKeep({ map: m });
 }
 /* influence between writers. A line on a book counts for the book's writers; cite and mention run from the citing side, so they are turned round */

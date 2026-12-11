@@ -225,9 +225,11 @@ function drawLanes() {
       zt = setTimeout(cull, 90);
     });
   svg.call(zoom).on("dblclick.zoom", null);
-  const keep = () => mapKeep(d3.zoomTransform(svg.node()));
+  const keep = () => mapKeep(d3.zoomTransform(svg.node()), W);
   zoom.on("end", keep);
-  if (mapZoom) svg.call(zoom.transform, d3.zoomIdentity.translate(mapZoom.x, mapZoom.y).scale(mapZoom.k));
+  /* the zoom is in pixels of the drawing it was made on: at another width it would point somewhere else, so it is let go */
+  if (mapZoom && mapZoom.w === W)
+    svg.call(zoom.transform, d3.zoomIdentity.translate(mapZoom.x, mapZoom.y).scale(mapZoom.k));
   mapZoom = null;
   const info = $("map-info");
   const show = (id) => {
