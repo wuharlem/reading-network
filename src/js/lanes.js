@@ -225,6 +225,10 @@ function drawLanes() {
       zt = setTimeout(cull, 90);
     });
   svg.call(zoom).on("dblclick.zoom", null);
+  const keep = () => mapKeep(d3.zoomTransform(svg.node()));
+  zoom.on("end", keep);
+  if (mapZoom) svg.call(zoom.transform, d3.zoomIdentity.translate(mapZoom.x, mapZoom.y).scale(mapZoom.k));
+  mapZoom = null;
   const info = $("map-info");
   const show = (id) => {
     extraG.selectAll("*").remove();
@@ -238,6 +242,7 @@ function drawLanes() {
       ls.classed("dim", false);
       info.innerHTML = '<p class="hint">' + t("lanesHint") + "</p>";
       cull();
+      keep();
       return;
     }
     const up = [],
@@ -295,6 +300,7 @@ function drawLanes() {
           chips(dn)
         : "");
     cull();
+    keep();
   };
   ns.on("click", (ev, d) => {
     ev.stopPropagation();

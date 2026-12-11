@@ -4,7 +4,21 @@
    The addresses of two earlier maps (map-lineage, map-books) still lead to the ones that replaced them. */
 const MAPS = { "map-lanes": "lanes", "map-sun": "sun", "map-lineage": "lanes", "map-books": "sun" };
 const MAPT = { lanes: "mapLanes", sun: "mapSun" };
-let mapSel = null;
+let mapSel = null,
+  mapZoom =
+    null; /* where the timeline was zoomed to on the history entry being come back to; drawLanes() uses it once */
+/* put back what a map was showing when the reader left it (kept by mapKeep) */
+function mapBack(m) {
+  mapSel = typeof m.sel === "string" ? m.sel : null;
+  if (typeof m.at === "string") sunAt = m.at;
+  mapZoom = [m.k, m.x, m.y].every(Number.isFinite) && m.k >= 1 ? m : null;
+}
+/* write on the history entry what the map is showing now; zoom is the timeline's d3 transform */
+function mapKeep(zoom) {
+  const m = { sel: mapSel, at: sunAt };
+  if (zoom) Object.assign(m, { k: +zoom.k.toFixed(3), x: Math.round(zoom.x), y: Math.round(zoom.y) });
+  trailKeep({ map: m });
+}
 /* influence between writers. A line on a book counts for the book's writers; cite and mention run from the citing side, so they are turned round */
 function authorLines() {
   const m = new Map(),

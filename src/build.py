@@ -27,7 +27,7 @@ CSS = ['base.css', 'personal.css', 'maps.css', 'paths.css']
 JS_START = ['core.js', 'i18n.js']
 JS_PERSONAL = ['i18n-personal.js', 'personal.js']
 JS_PUBLIC = ['personal-stub.js']
-JS_REST = ['maps.js', 'lanes.js', 'sunburst.js', 'paths.js', 'pages.js', 'tree.js', 'search.js', 'app.js']
+JS_REST = ['trail.js', 'maps.js', 'lanes.js', 'sunburst.js', 'paths.js', 'pages.js', 'tree.js', 'search.js', 'app.js']
 
 MODES = ('personal', 'private', 'public')
 

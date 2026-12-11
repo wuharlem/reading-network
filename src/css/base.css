@@ -367,6 +367,32 @@ section {
   align-self: flex-start;
   margin-bottom: var(--s3);
 }
+/* "back" and "home" side by side; the back button is drawn as a link */
+.backs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--s2);
+  align-items: baseline;
+  margin: 0 0 var(--s3);
+}
+.backs .back {
+  margin-bottom: 0;
+}
+button.back {
+  padding: 0;
+  border: 0;
+  min-height: 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+button.back:hover {
+  background: none;
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
 
 /* start page */
 .hero {
