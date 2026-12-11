@@ -14,6 +14,7 @@ function drawVersion() {
     .join(" · ");
 }
 function render() {
+  const was = trailEnter();
   let id = hashId();
   if (id === "main") id = "";
   const n = N.get(id),
@@ -73,7 +74,11 @@ function render() {
                       : home();
   const slot = $("hero-search");
   if (slot) slot.replaceWith(SB);
-  if (MAPS[id]) drawMap(MAPS[id]);
+  if (MAPS[id]) {
+    if (was && was.map) mapBack(was.map);
+    drawMap(MAPS[id]);
+  }
+  trailLink(main);
   if (n && (n.type === "author" || n.type === "book")) {
     const hd = main.querySelector(".head");
     if (hd)
@@ -82,10 +87,10 @@ function render() {
         '<p class="fromhere"><a href="#path:' + encodeURIComponent(n.id) + '%3E">' + t("pathFromHere") + "</a></p>",
       );
   }
-  if (!first) {
-    window.scrollTo(0, 0);
-    main.focus({ preventScroll: true });
-  }
+  /* a page opened just now starts at its top; one come back to is put where the reader left it; one drawn again in place stays put */
+  if (was && !trailSame) window.scrollTo(0, was.y || 0);
+  else if (!was && !first) window.scrollTo(0, 0);
+  if (!first) main.focus({ preventScroll: true });
   first = false;
   /* each page gets its own tab title, so tabs, history and bookmarks can be told apart */
   const h1 = main.querySelector("h1");

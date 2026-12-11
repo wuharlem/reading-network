@@ -7,7 +7,7 @@ const vm = require("node:vm");
 
 const JS = path.join(__dirname, "..", "..", "src", "js");
 /* the order comes from build.py itself (the public page's files), so a file added or moved there reaches these tests too */
-const NEEDS_A_PAGE = ["maps.js", "lanes.js", "sunburst.js", "search.js", "app.js"];
+const NEEDS_A_PAGE = ["trail.js", "maps.js", "lanes.js", "sunburst.js", "search.js", "app.js"];
 function buildOrder() {
   const py = fs.readFileSync(path.join(JS, "..", "build.py"), "utf8");
   const list = (name) => {

@@ -225,6 +225,12 @@ function drawLanes() {
       zt = setTimeout(cull, 90);
     });
   svg.call(zoom).on("dblclick.zoom", null);
+  const keep = () => mapKeep(d3.zoomTransform(svg.node()), W);
+  zoom.on("end", keep);
+  /* the zoom is in pixels of the drawing it was made on: at another width it would point somewhere else, so it is let go */
+  if (mapZoom && mapZoom.w === W)
+    svg.call(zoom.transform, d3.zoomIdentity.translate(mapZoom.x, mapZoom.y).scale(mapZoom.k));
+  mapZoom = null;
   const info = $("map-info");
   const show = (id) => {
     extraG.selectAll("*").remove();
@@ -238,6 +244,7 @@ function drawLanes() {
       ls.classed("dim", false);
       info.innerHTML = '<p class="hint">' + t("lanesHint") + "</p>";
       cull();
+      keep();
       return;
     }
     const up = [],
@@ -295,6 +302,7 @@ function drawLanes() {
           chips(dn)
         : "");
     cull();
+    keep();
   };
   ns.on("click", (ev, d) => {
     ev.stopPropagation();

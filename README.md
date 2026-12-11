@@ -88,6 +88,7 @@ npm run lint                             # 排版（Prettier）和 ESLint；npm 
 | `src/js/pages.js`、`tree.js` | 首頁、作者頁、書頁、主題頁、問題頁；作者頁的譜系圖 |
 | `src/js/maps.js`、`lanes.js`、`sunburst.js` | 地圖共用的部分、譜系時間軸、主題旭日圖 |
 | `src/js/paths.js`、`search.js` | 找路徑；搜尋框 |
+| `src/js/trail.js` | 上一頁：回到一頁時放回捲動位置和地圖的樣子 |
 | `src/js/personal.js`、`personal-stub.js` | 個人層（我的書）；公開模式用來頂替它的空函式 |
 | `src/js/app.js` | 路由、語言切換、載入資料 |
 | `src/build.py` | 把上面這些照順序放進 `page.html`，產生一個 `index.html`；兩種模式只差在拿哪些檔 |

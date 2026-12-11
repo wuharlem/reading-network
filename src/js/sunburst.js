@@ -144,6 +144,7 @@ function drawSun() {
       mapSel = mapSel === d.data.id ? null : d.data.id;
       ws.attr("class", cls);
       pick();
+      mapKeep();
     } else {
       sunAt = d.data.id;
       mapSel = null;
@@ -238,6 +239,7 @@ function drawSun() {
     info.innerHTML = b && b.type === "book" ? card(b) : '<p class="hint">' + t(atTop ? "sunHint" : "sunHint2") + "</p>";
   }
   pick();
+  mapKeep();
   mapFind({
     items: (v) => {
       const out = [],
